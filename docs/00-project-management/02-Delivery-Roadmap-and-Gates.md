@@ -14,8 +14,8 @@ Portfolio Builder follows a structured 15-phase lifecycle (`Phase 0` through `Ph
 | **Phase 0** | Project Initiation | Root, `.cursor/rules/`, `docs/00-project-management/` | **Approved & Merged** | Engineering Lead (Merged 2026-12-19) |
 | **Phase 1** | Existing System Analysis | `docs/01-existing-system-analysis/` | **Closed via `ADR-002` (Greenfield)** | Engineering Lead (Approved 2026-12-19) |
 | **Phase 2** | Product Discovery & Requirements | `docs/02-product-requirements/` | **Approved & Merged** | Engineering Lead (Merged 2026-12-19) |
-| **Phase 3** | System Architecture Design | `docs/03-system-architecture/` | **In Review (Pending Phase 3 Gate Approval)** | Engineering Lead |
-| **Phase 4** | Database Design | `docs/04-database-design/` | `Pending Phase Gate` | Engineering Lead |
+| **Phase 3** | System Architecture Design | `docs/03-system-architecture/` | **Approved & Merged** | Engineering Lead (Merged 2026-12-19) |
+| **Phase 4** | Database Design | `docs/04-database-design/` | **In Review (Pending Phase 4 Gate Approval)** | Engineering Lead |
 | **Phase 5** | API & Integration Design | `docs/05-api-design/` | `Pending Phase Gate` | Engineering Lead |
 | **Phase 6** | UI/UX Design & Wireframes | `docs/06-ui-ux/` | `Pending Phase Gate` | Engineering Lead |
 | **Phase 7** | Development Planning & Backlog | `docs/07-development-planning/` | `Pending Phase Gate` | Engineering Lead |
@@ -77,11 +77,14 @@ Portfolio Builder follows a structured 15-phase lifecycle (`Phase 0` through `Ph
 ### Phase 4: Database Design
 - **Purpose:** Translate approved product and architecture specifications into normalized logical and physical database schemas enforcing workspace isolation, canonical profile separation, template/portfolio/resume versioning, and auditability.
 - **Expected Outputs (`docs/04-database-design/`):**
-  - Entity-Relationship Diagram (ERD) and Table Specifications
-  - Workspace Isolation & Foreign-Key Integrity Strategy
-  - Indexing, Slug/Domain Uniqueness, and Snapshot Versioning Strategy
-  - Data Retention, Soft-Delete/Archival, and Migration Policy
-- **Review Gate Criteria:** Engineering Lead approves physical schema before any migration code or API payloads are finalized.
+  - [`README.md`](../04-database-design/README.md) - Phase 4 deliverable index, guardrails summary, and gate checklist
+  - [`01-Domain-ERD-and-Schema-Architecture.md`](../04-database-design/01-Domain-ERD-and-Schema-Architecture.md) - Physical PostgreSQL/`SQLAlchemy 2.0` conventions, 16-module table ownership matrix (`67` tables), modular Mermaid ERDs, and `OQ-*` schema seams
+  - [`02-PostgreSQL-Schema-and-Table-Dictionary.md`](../04-database-design/02-PostgreSQL-Schema-and-Table-Dictionary.md) - Complete column, type, `CHECK`, composite `FOREIGN KEY`, `ON DELETE`, and lifecycle dictionary across all modules
+  - [`03-Multi-Tenant-Workspace-Isolation-and-RLS.md`](../04-database-design/03-Multi-Tenant-Workspace-Isolation-and-RLS.md) - `workspace_id` denormalization, composite `(workspace_id, id)` FKs, PostgreSQL `FORCE ROW LEVEL SECURITY` policies, and negative isolation test suite
+  - [`04-JSONB-Contracts-and-Schema-Evolution.md`](../04-database-design/04-JSONB-Contracts-and-Schema-Evolution.md) - `Pydantic v2` <-> `JSONB` payload schemas (`schema_version`), byte caps, immutable snapshot formats, and online upcaster evolution rules
+  - [`05-Indexing-Query-Plans-and-Redis-Keyspace.md`](../04-database-design/05-Indexing-Query-Plans-and-Redis-Keyspace.md) - Covering/partial/GIN indexes, hot query execution plans, keyset cursor pagination, and Redis 7 / `ARQ` keyspaces and TTLs
+  - [`06-Migrations-Partitioning-Retention-and-Compliance.md`](../04-database-design/06-Migrations-Partitioning-Retention-and-Compliance.md) - Zero-downtime `Alembic` expand/contract rules on `ECS Fargate`, monthly range partitioning, seed data catalog, and GDPR/DPDP export & erasure cascades
+- **Review Gate Criteria:** Engineering Lead approves physical schema (`DOC-P4-01`..`DOC-P4-06`) before any `Alembic` migration code is scaffolded in Phase 8 or API payloads are locked in Phase 5.
 
 ### Phase 5: API & Integration Design
 - **Purpose:** Define explicit internal and HTTP/API contracts, authentication/session mechanisms, workspace authorization middleware behavior, validation schemas, error envelopes, rate limits, webhook contracts, and AI/domain state machines.
