@@ -1,0 +1,26 @@
+---
+description: Evidence-based engineering standards, open-question handling, testing requirements, Definition of Done, and Git/PR hygiene
+alwaysApply: true
+---
+
+# Development Standards
+
+## Epistemic & Decision Discipline
+- Respect the project classification tags: `Confirmed`, `Proposed`, `Verified`, `Inferred`, `Open`, and `Future`.
+- **Never silently resolve `Open` questions:** Before implementing any feature touching an `Open` item in `docs/00-project-management/03-Open-Questions-Register.md` (including tech stack, auth flows, workspace cardinality, billing/quotas, AI providers, or B2B admin rules), stop and ask for Engineering Lead approval.
+- Ground all technical claims in repository evidence (`Verified`) or approved ADRs (`Confirmed`).
+
+## Code Quality & Delivery Practices
+- Keep changes small, cohesive, and scoped strictly to the active phase and approved task.
+- Write clear, self-explanatory code; reserve comments for non-obvious invariants, security constraints, or architectural trade-offs.
+- Validate all external inputs at system boundaries and return structured, non-leaky error responses.
+- Never commit secrets, credentials, API keys, or environment-specific `.env` files.
+
+## Testing & Definition of Done
+Every implementation change (Phases 8+) must satisfy the full Definition of Done in `AGENTS.md`:
+1. Traceable to an approved requirement with explicit acceptance criteria.
+2. Automated unit and integration tests covering happy paths, validation errors, and edge cases.
+3. **Mandatory authorization negative tests:** Prove that unauthenticated or cross-workspace requests cannot read or mutate workspace data.
+4. **Mandatory AI workflow tests (when touching AI):** Prove AI outputs remain suggestions until explicit user `Approve` or `Edit + Approve`, and never fabricate profile facts.
+5. **Mandatory publishing visibility tests (when touching publishing):** Prove draft/private content is inaccessible publicly and published snapshots remain isolated from unapproved edits.
+6. Documentation, ADRs, and Open Questions updated in the same Pull Request.

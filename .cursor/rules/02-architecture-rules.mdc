@@ -1,0 +1,28 @@
+---
+description: Modular monolith architecture rules, bounded modules, data-presentation separation, and provider abstractions
+alwaysApply: true
+---
+
+# Architecture Rules
+
+## Modular Monolith Mandate (`ADR-001`)
+- Start and evolve Portfolio Builder as a **modular monolith**, not distributed microservices.
+- Enforce clean internal boundaries across domain modules:
+  `Identity`, `Authorization`, `Workspace`, `Organization`, `Profile`, `Portfolio`, `CMS`, `Templates`, `Publishing`, `Resume`, `AI`, `Media`, `Billing`, `Analytics`, `Admin`, and `Audit`.
+- Modules must interact through explicit application service interfaces or domain contracts. Avoid direct cross-module table writes or circular module dependencies.
+
+## Data vs Presentation Separation (`ADR-004`)
+- `Profile` owns canonical structured career facts (`ProfessionalProfile`, `Experience`, `Education`, `Skill`, `Project`, `Certification`, `Achievement`).
+- `Templates` defines reusable, versioned layout schemas, theme tokens, and rendering contracts; never build separate hardcoded applications per template.
+- `Portfolio` and `Resume` reference and project `Profile` records with presentation-specific selection, ordering, formatting, and versioned snapshots without mutating or duplicating canonical profile truth unnecessarily.
+
+## Publishing & Routing Architecture (`ADR-006`)
+- Design portfolio resolution to support all three confirmed URL modes cleanly:
+  1. Path-based URL (`platform.com/username`)
+  2. Platform subdomain (`username.platform.com`)
+  3. Verified custom domain (`www.username.com`)
+- Separate mutable **draft** state from immutable/versioned **published** state so live portfolios never break or leak unapproved edits during editing.
+
+## AI Service Abstraction (`ADR-005`)
+- Isolate all LLM/AI provider integrations behind a provider-agnostic interface inside the `AI` module.
+- Centralize prompt templates, model version metadata, token/usage metering, timeout/retry handling, input minimization, and output validation inside the `AI` module rather than calling vendor SDKs directly from controllers or UI components.

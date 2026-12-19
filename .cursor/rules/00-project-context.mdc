@@ -1,0 +1,24 @@
+---
+description: Core product vision, B2C+B2B scope, domain model separation, and phase discipline for Portfolio Builder
+alwaysApply: true
+---
+
+# Portfolio Builder - Project Context
+
+## Product Vision and Positioning
+- **Portfolio Builder** is an **AI-powered career development and professional identity platform**, not merely a static website builder.
+- **Target Audience (`Confirmed`):** Students, freshers/recent graduates, working professionals, software developers, designers, freelancers, consultants, business owners, and other professionals across industries.
+- **Business Model (`Confirmed`):** Dual **B2C** (individual self-serve workspaces) and **B2B** (colleges, universities, training institutions, and company workspaces).
+- **Repository Baseline (`Confirmed` via `ADR-002`):** Greenfield SaaS repository in `ashishnigam1989/portfoliobuilder`. Legacy intern CMS reuse was explicitly skipped on 2026-12-19.
+
+## Core Domain Concepts (`Confirmed` via `ADR-003` & `ADR-004`)
+Always keep these five core concepts distinct in terminology, domain models, schemas, APIs, and UI:
+1. **User:** Authenticated individual identity who may own personal workspaces or belong to organizational workspaces.
+2. **Workspace:** Server-side ownership, tenancy, and authorization boundary containing profiles, portfolios, resumes, media, domains, and settings.
+3. **Professional Profile:** Canonical structured source of truth for career data (identity, headline, summary, experience, education, skills, projects, certifications, achievements, social links).
+4. **Portfolio:** Separate visual web presentation derived from `Professional Profile` using versioned `Templates`, section ordering, visibility toggles, theme settings, and publishing modes (path URL, platform subdomain, custom domain).
+5. **Resume:** Separate role-specific document/presentation derived from `Professional Profile` with independent layout, item selection, formatting, and version history. Never model a resume as a raw export of a portfolio page.
+
+## Phase Gate Discipline
+- Always check `AGENTS.md` and `docs/00-project-management/02-Delivery-Roadmap-and-Gates.md` before starting work.
+- Do **not** select or scaffold application frameworks, databases, billing gateways, or AI vendor SDKs until their respective design phase gates are formally approved by the Engineering Lead.

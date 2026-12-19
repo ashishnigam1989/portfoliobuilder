@@ -1,0 +1,152 @@
+# Delivery Roadmap and Phase Review Gates (Phases 0-14)
+
+**Project:** Portfolio Builder (`ashishnigam1989/portfoliobuilder`)  
+**Last Updated:** 2026-12-19
+
+Portfolio Builder follows a structured 15-phase lifecycle (`Phase 0` through `Phase 14`). No contributor or AI coding agent may skip a phase or begin downstream implementation before the upstream Engineering Lead review gate is formally approved in Git.
+
+---
+
+## Phase Summary Matrix
+
+| Phase | Name | Target Directory | Current Status | Review Gate Owner |
+|---|---|---|---|---|
+| **Phase 0** | Project Initiation | Root, `.cursor/rules/`, `docs/00-project-management/` | **Complete (Pending PR Review)** | Engineering Lead |
+| **Phase 1** | Existing System Analysis | `docs/01-existing-system-analysis/` | **Closed via `ADR-002` (Greenfield)** | Engineering Lead (Approved 2026-12-19) |
+| **Phase 2** | Product Discovery & Requirements | `docs/02-product-requirements/` | **Next Gated Phase** | Engineering Lead |
+| **Phase 3** | System Architecture Design | `docs/03-system-architecture/` | `Pending Phase Gate` | Engineering Lead |
+| **Phase 4** | Database Design | `docs/04-database-design/` | `Pending Phase Gate` | Engineering Lead |
+| **Phase 5** | API & Integration Design | `docs/05-api-design/` | `Pending Phase Gate` | Engineering Lead |
+| **Phase 6** | UI/UX Design & Wireframes | `docs/06-ui-ux/` | `Pending Phase Gate` | Engineering Lead |
+| **Phase 7** | Development Planning & Backlog | `docs/07-development-planning/` | `Pending Phase Gate` | Engineering Lead |
+| **Phase 8** | Engineering Foundation & Setup | `docs/08-development-setup/` | `Pending Phase Gate` | Engineering Lead |
+| **Phase 9** | Feature Implementation | `docs/09-implementation/` | `Pending Phase Gate` | Engineering Lead |
+| **Phase 10** | QA, Security & Isolation Testing | `docs/10-testing/` | `Pending Phase Gate` | Engineering Lead |
+| **Phase 11** | User Acceptance Testing (UAT) | `docs/11-uat/` | `Pending Phase Gate` | Engineering Lead |
+| **Phase 12** | Production Readiness & Deployment | `docs/12-deployment/` | `Pending Phase Gate` | Engineering Lead |
+| **Phase 13** | Post-Launch Stabilization | `docs/13-operations/` | `Pending Phase Gate` | Engineering Lead |
+| **Phase 14** | Documentation & Handover | `docs/14-handover/` | `Pending Phase Gate` | Engineering Lead |
+
+---
+
+## Detailed Phase Specifications and Gate Criteria
+
+### Phase 0: Project Initiation
+- **Purpose:** Establish repository governance, AI agent guardrails, foundational ADRs, epistemic rules, open questions tracking, and the `docs/00..14` directory hierarchy with zero premature application code.
+- **Expected Outputs:**
+  - `README.md`, `AGENTS.md`, `.gitignore`
+  - `.cursor/rules/00-project-context.mdc` through `04-documentation-rules.mdc`
+  - `docs/00-project-management/00-Project-Handoff-Baseline.md`
+  - `docs/00-project-management/01-Architecture-Decision-Log.md` (`ADR-001`..`ADR-006`)
+  - `docs/00-project-management/02-Delivery-Roadmap-and-Gates.md`
+  - `docs/00-project-management/03-Open-Questions-Register.md`
+  - `docs/00-project-management/04-Working-Model-and-Definition-of-Done.md`
+  - Phase directory placeholders (`docs/02..14/README.md`, `src/.gitkeep`, `tests/.gitkeep`, `infrastructure/.gitkeep`, `scripts/.gitkeep`)
+- **Review Gate Criteria:** PR merged to `main` after Engineering Lead sign-off verifying complete alignment with baseline non-negotiables and zero unapproved tech-stack assumptions.
+
+### Phase 1: Existing System Analysis (Closed as Greenfield Baseline)
+- **Purpose:** Historically scoped to audit a legacy intern CMS. Superseded on 2026-12-19 by Engineering Lead confirmation (`ADR-002`) to start greenfield in `ashishnigam1989/portfoliobuilder`.
+- **Expected Outputs:** `docs/01-existing-system-analysis/01-Greenfield-Baseline-Record.md`.
+- **Review Gate Criteria:** Closed alongside Phase 0 approval; no legacy code migration required.
+
+### Phase 2: Product Discovery & Detailed Requirements
+- **Purpose:** Define unambiguous MVP vs post-MVP functional scope, user personas, role-permission matrix, workspace cardinality rules, profile field taxonomy, portfolio/template requirements, resume workflows, and AI user journeys.
+- **Expected Outputs (`docs/02-product-requirements/`):**
+  - Product Requirements Document (PRD)
+  - User Personas & End-to-End User Journeys (B2C MVP + B2B extensibility requirements)
+  - Role & Permission Matrix
+  - MVP Scope Boundary & Acceptance Criteria Catalog
+  - Updated `03-Open-Questions-Register.md` resolving Phase-2-targeted questions
+- **Review Gate Criteria:** Engineering Lead approves PRD, role matrix, and MVP feature set before Phase 3 begins.
+
+### Phase 3: System Architecture Design
+- **Purpose:** Select and record the concrete technology stack via ADRs, define the modular monolith runtime topology, specify module boundaries and contracts, and design multi-mode domain routing, template rendering, media storage, background jobs, and provider-agnostic AI orchestration.
+- **Expected Outputs (`docs/03-system-architecture/`):**
+  - Technology Stack Decision ADRs (frontend, backend, database, cache/queue, hosting/CDN, AI provider adapter)
+  - Modular Monolith Component & Dependency Specification
+  - Multi-Mode Publishing, Routing & Custom Domain TLS Architecture
+  - AI Service Abstraction, Safety & Metering Architecture
+  - Security, Authentication & Observability Architecture
+- **Review Gate Criteria:** Engineering Lead approves concrete stack and architecture specs (`OQ-TECH-*` resolved).
+
+### Phase 4: Database Design
+- **Purpose:** Translate approved product and architecture specifications into normalized logical and physical database schemas enforcing workspace isolation, canonical profile separation, template/portfolio/resume versioning, and auditability.
+- **Expected Outputs (`docs/04-database-design/`):**
+  - Entity-Relationship Diagram (ERD) and Table Specifications
+  - Workspace Isolation & Foreign-Key Integrity Strategy
+  - Indexing, Slug/Domain Uniqueness, and Snapshot Versioning Strategy
+  - Data Retention, Soft-Delete/Archival, and Migration Policy
+- **Review Gate Criteria:** Engineering Lead approves physical schema before any migration code or API payloads are finalized.
+
+### Phase 5: API & Integration Design
+- **Purpose:** Define explicit internal and HTTP/API contracts, authentication/session mechanisms, workspace authorization middleware behavior, validation schemas, error envelopes, rate limits, webhook contracts, and AI/domain state machines.
+- **Expected Outputs (`docs/05-api-design/`):**
+  - OpenAPI / Endpoint Contract Specifications across all modules
+  - Authentication, Session & Server-Side Workspace Authorization Specification
+  - Standard Error Envelope, Pagination, Validation & Rate-Limit Rules
+  - External Integration Contracts (AI Provider Adapter, DNS/TLS Verification, Object Storage, Future Billing Seam)
+- **Review Gate Criteria:** Engineering Lead approves API contracts before UI wiring or backend endpoint coding starts.
+
+### Phase 6: UI/UX Design & Wireframe Specification
+- **Purpose:** Define information architecture, navigation, responsive layouts, profile/portfolio/resume authoring UX, side-by-side AI suggestion review UI (`Reject / Edit / Approve`), publishing/domain setup wizard, and initial starter template specifications.
+- **Expected Outputs (`docs/06-ui-ux/`):**
+  - Sitemap, Navigation & Workspace Switcher Flows
+  - Screen-by-Screen Wireframes / Component Specifications
+  - AI Suggestion Review Interaction Specification
+  - Starter Template Design Tokens & Accessibility Standards (WCAG AA targets)
+- **Review Gate Criteria:** Engineering Lead approves UX flows and editor patterns.
+
+### Phase 7: Development Planning & Sequenced Backlog
+- **Purpose:** Break approved Phase 2-6 designs into small, dependency-ordered vertical slices, epics, stories, and automated verification tasks.
+- **Expected Outputs (`docs/07-development-planning/`):**
+  - Sequenced Epic & Story Backlog with Traceability Links
+  - Module Delivery Milestones & Dependency Graph
+  - Test & Security Verification Matrix per Milestone
+- **Review Gate Criteria:** Engineering Lead approves implementation sequence prior to code scaffolding.
+
+### Phase 8: Engineering Foundation & Development Setup
+- **Purpose:** Scaffold the approved technology stack in `src/`, `tests/`, `infrastructure/`, and `scripts/`, establish local development environments, linting/formatting, static analysis, database migration tooling, test runners, and CI pipelines.
+- **Expected Outputs (`docs/08-development-setup/` + Repo Tooling):**
+  - Working project skeleton enforcing modular monolith boundaries
+  - `.env.example`, local container/dev setup guide, build & test scripts
+  - Automated CI workflow running lint, typecheck/build, and test suites on every PR
+- **Review Gate Criteria:** Clean CI green build on scaffold PR and reproducible local setup verified.
+
+### Phase 9: Iterative Feature Implementation
+- **Purpose:** Deliver vertical feature slices in approved backlog order (`Identity & Workspace` -> `Professional Profile` -> `Templates & Portfolio Drafts` -> `Multi-Mode Publishing` -> `Resume Studio` -> `AI Suggestion Workflows` -> `Admin & Audit`).
+- **Expected Outputs (`docs/09-implementation/` + `src/` + `tests/`):**
+  - Production-grade modular monolith implementation satisfying Definition of Done on every PR
+  - Module implementation notes and updated ADRs where implementation insights arise
+- **Review Gate Criteria:** All MVP vertical slices merged with unit/integration/authorization/AI/publishing tests passing.
+
+### Phase 10: QA, Security & Isolation Testing
+- **Purpose:** Execute comprehensive end-to-end functional QA, cross-workspace penetration/isolation testing, custom-domain security testing, AI prompt-injection and anti-fabrication verification, accessibility audits, and load/performance testing.
+- **Expected Outputs (`docs/10-testing/` + `tests/`):**
+  - Comprehensive QA Execution Report & Traceability Matrix
+  - Tenant-Isolation, Domain-Takeover & AI-Safety Verification Report
+  - Performance & Accessibility Benchmark Results
+- **Review Gate Criteria:** Zero open critical/high severity functional or security defects.
+
+### Phase 11: User Acceptance Testing (UAT)
+- **Purpose:** Validate end-to-end career journeys with the Engineering Lead and representative pilot cohorts (students, freshers, professionals).
+- **Expected Outputs (`docs/11-uat/`):**
+  - UAT Scenarios, Pilot Feedback Log, Triage Decisions, and Formal UAT Sign-Off Record
+- **Review Gate Criteria:** Engineering Lead UAT sign-off for production launch readiness.
+
+### Phase 12: Production Readiness & Deployment
+- **Purpose:** Provision production infrastructure, secrets management, database backups, CDN/edge routing, wildcard subdomain TLS, custom-domain certificate automation, monitoring/alerting, and execute production release.
+- **Expected Outputs (`docs/12-deployment/` + `infrastructure/`):**
+  - Production Deployment Architecture, Release Checklist, Rollback Plan, and Go-Live Verification Report
+- **Review Gate Criteria:** Production release checklist verified and signed off by Engineering Lead.
+
+### Phase 13: Post-Launch Stabilization & Operations
+- **Purpose:** Monitor live SLOs, error budgets, AI latency/token costs, domain provisioning reliability, and resolve early production issues.
+- **Expected Outputs (`docs/13-operations/`):**
+  - Operational Runbooks, Incident Response Playbooks, Quota/Cost Tuning Logs, and Backup Restore Drill Records
+- **Review Gate Criteria:** Operational stability targets met over initial post-launch window.
+
+### Phase 14: Final Documentation & Team Handover
+- **Purpose:** Consolidate as-built architecture, API/DB references, operational guides, and contributor onboarding materials for ongoing product evolution (including B2B expansion and future modules).
+- **Expected Outputs (`docs/14-handover/`):**
+  - As-Built Architecture & Maintainer Guide, Support Onboarding Playbook, and Post-MVP Roadmap Handover
+- **Review Gate Criteria:** Engineering Lead final handover sign-off.

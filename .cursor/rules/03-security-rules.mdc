@@ -1,0 +1,22 @@
+---
+description: Mandatory security, server-side workspace isolation, custom domain protection, media validation, and AI safety guardrails
+alwaysApply: true
+---
+
+# Security, Privacy, and AI Safety Rules
+
+## Server-Side Workspace & Tenant Isolation (`ADR-003`)
+- **Workspace is the security boundary:** Every domain resource (`Profile`, `Portfolio`, `Resume`, `Media`, `DomainMapping`, `AIUsage`) must be scoped to an owning `Workspace`.
+- Verify authentication, workspace membership, and role-based permissions **server-side** on every API endpoint, query, background job, webhook, and AI operation.
+- Never trust client-supplied `workspaceId`, `userId`, or role claims without server-side membership lookup; never rely on frontend-only route guards.
+- Separate `Platform Admin` / `Support Admin` privileges from `Workspace Owner` / `Organization Admin` privileges, and record immutable `Audit` log entries for all sensitive administrative actions.
+
+## AI Integrity & User Approval (`ADR-005`)
+- **Mandatory Approval Gate:** Enforce the state flow `Existing Content -> AI Request -> AI Suggestion -> User Reject / Edit / Approve -> Saved Content`. AI output must never auto-save over user records or auto-publish.
+- **Zero Fabrication Policy:** AI features may improve clarity, tone, structure, and role alignment based solely on user-supplied facts, and must never invent employers, job titles, dates, degrees, certifications, skills, projects, or metrics.
+- **Data Minimization:** Send only the minimum necessary workspace-authorized fields to external AI providers; never leak cross-workspace data, secrets, or unconsented PII in prompts or logs.
+
+## Custom Domains, Media Uploads, and Secrets
+- **Custom Domain Security (`ADR-006`):** Require cryptographic/DNS ownership verification (TXT/CNAME challenge) before activating any custom domain or issuing TLS certificates to prevent domain hijacking and subdomain takeover. Reserve system routes and subdomains (`www`, `api`, `app`, `admin`, `auth`, `static`, `mail`, `docs`, `status`).
+- **Media Security:** Enforce server-side allowlists for file MIME types, magic bytes, file sizes, and storage quotas; serve user uploads safely to prevent stored XSS and unauthorized access to private/draft assets.
+- **Secret Handling:** Store all credentials, signing keys, database URLs, and AI API keys in environment/secret managers only; redact sensitive tokens and PII from application logs and error payloads.

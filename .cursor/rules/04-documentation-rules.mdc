@@ -1,0 +1,23 @@
+---
+description: Documentation governance, Git source-of-truth workflow, epistemic labels, and ADR maintenance rules
+alwaysApply: true
+---
+
+# Documentation and Governance Rules
+
+## Git as the Shared Source of Truth
+- Repository documentation in `AGENTS.md`, `.cursor/rules/*.mdc`, and `docs/00-project-management/` through `docs/14-handover/` is the single shared source of truth synchronizing ChatGPT planning, Cursor execution, and Engineering Lead reviews.
+- Any architectural decision, scope change, or resolved open question discussed externally must be committed to Git before code depends on it.
+
+## Mandatory Epistemic Tagging
+- Label design and requirement statements explicitly as `Confirmed`, `Proposed`, `Verified`, `Inferred`, `Open`, or `Future`.
+- Never document an `Open` or `Proposed` item as `Confirmed` without explicit Engineering Lead approval.
+- Keep `docs/00-project-management/03-Open-Questions-Register.md` accurate whenever new questions arise or existing questions are formally answered.
+
+## Architecture Decision Records (ADRs)
+- Record all significant architectural, tenancy, security, stack, and product-boundary decisions in `docs/00-project-management/01-Architecture-Decision-Log.md` using sequential IDs (`ADR-001`, `ADR-002`, ...).
+- Include Context, Decision, Status (`Confirmed`, `Proposed`, or `Superseded`), Date, Consequences, and Alternatives Considered. Never delete historical ADRs; mark superseded ones with a link to the replacement ADR.
+
+## Phase Directory Hygiene & Style
+- Store phase artifacts in their designated numbered directory (`docs/00-project-management/` through `docs/14-handover/`).
+- Keep markdown clean, scannable, and well-structured with clear headings and tables; avoid em dashes where standard hyphens, colons, or semicolons read cleanly.

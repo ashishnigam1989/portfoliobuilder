@@ -1,0 +1,20 @@
+# Phase 9: Iterative Feature Implementation
+
+**Status:** `Pending Phase Gate`  
+**Prerequisites:** Approved Phase 8 Engineering Foundation
+
+## Purpose
+Track iterative vertical-slice implementation of Portfolio Builder modules inside `src/` and `tests/` strictly adhering to approved specifications, `AGENTS.md`, `.cursor/rules/*.mdc`, and the Definition of Done.
+
+## Expected Deliverables
+- Module implementation notes, architectural decision updates, and milestone completion records covering:
+  1. `Identity`, `Authorization`, and `Workspace` foundation
+  2. `Professional Profile` canonical CRUD and media integration
+  3. `Templates` catalog and `Portfolio` draft/preview engine
+  4. `Publishing` snapshots and multi-mode routing (path, subdomain, custom domain)
+  5. `Resume` builder, versioning, and document export
+  6. `AI` provider abstraction, grounded suggestions, and `Reject / Edit / Approve` workflow
+  7. `Organization` seams, `Admin` operations, and `Audit` logging
+
+## Gate Exit Criteria
+- All scoped MVP modules implemented, code-reviewed, security-reviewed, and covered by passing automated tests.
