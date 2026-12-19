@@ -2,7 +2,8 @@
 
 **Project:** Portfolio Builder (`ashishnigam1989/portfoliobuilder`)  
 **Last Updated:** 2026-12-19  
-**Governance Rule:** Any item marked `Open` requires an explicit decision from the Engineering Lead before code, database migrations, or irreversible design commitments depend on it. Agents and contributors must **never** silently guess or hardcode answers to `Open` questions.
+**Governance Rule:** Any item marked `Open` requires an explicit decision from the Engineering Lead before code, database migrations, or irreversible design commitments depend on it. Agents and contributors must **never** silently guess or hardcode answers to `Open` questions.  
+**Phase 2 Traceability:** Detailed Phase 2 requirement seams, impact analysis, and recommended options for Engineering Lead review are mapped in [`docs/02-product-requirements/05-Non-Functional-Requirements-and-Traceability.md`](../02-product-requirements/05-Non-Functional-Requirements-and-Traceability.md#3-open-questions-impact-analysis-and-phase-gate-decision-guide).
 
 ---
 
@@ -18,23 +19,23 @@
 
 ## 23.1 Product Scope & Positioning (`OQ-PROD`)
 
-| ID | Question | Target Phase | Status | Notes |
+| ID | Question | Target Phase | Status | Notes & Phase 2 Traceability |
 |---|---|---|---|---|
-| `OQ-PROD-01` | What is the final public brand/product name and primary production domain (for example, `portfoliobuilder.com` or an alternative brand domain)? | Phase 2 / 3 | `Open` | Impacts URL examples, emails, and subdomain routing config. |
-| `OQ-PROD-02` | Which exact capabilities belong strictly in B2C MVP vs Phase-2+ fast-follow releases (for example, custom domains in MVP vs fast-follow, B2B admin portal in MVP vs post-MVP)? | Phase 2 | `Open` | Core architecture will support all confirmed concepts, while UI/workflow rollout is phased. |
-| `OQ-PROD-03` | Should public user discovery / directory search of published profiles or portfolios exist, or are published URLs strictly direct-link / search-engine indexed per user opt-in? | Phase 2 | `Open` | Impacts SEO controls, privacy settings, and indexing rules. |
-| `OQ-PROD-04` | Which locales, languages, and regional formatting conventions (dates, phone numbers, currencies) are required at launch vs post-MVP? | Phase 2 | `Open` | Impacts profile schema validation and template rendering. |
+| `OQ-PROD-01` | What is the final public brand/product name and primary production domain (for example, `portfoliobuilder.com` or an alternative brand domain)? | Phase 2 / 3 | `Open` | Impacts URL examples, emails, and subdomain routing config. Parameterized via `{platform-domain}` in `FR-PUB-02`, `FR-PUB-03` (`DOC-P2-01`, `DOC-P2-04`). |
+| `OQ-PROD-02` | Which exact capabilities belong strictly in B2C MVP vs Phase-2+ fast-follow releases (for example, custom domains in MVP vs fast-follow, B2B admin portal in MVP vs post-MVP)? | Phase 2 | `Open` | Core architecture supports all confirmed concepts; proposed release phasing mapped in `DOC-P2-05` Sec. 2 (`FR-PUB-04`, `FR-ORG-01..04`). |
+| `OQ-PROD-03` | Should public user discovery / directory search of published profiles or portfolios exist, or are published URLs strictly direct-link / search-engine indexed per user opt-in? | Phase 2 | `Open` | Impacts SEO controls, privacy settings, and indexing rules. Per-portfolio `index`/`noindex` modeled in `FR-PORT-04`, `NFR-SEO-01` (`DOC-P2-01`, `DOC-P2-05`). |
+| `OQ-PROD-04` | Which locales, languages, and regional formatting conventions (dates, phone numbers, currencies) are required at launch vs post-MVP? | Phase 2 | `Open` | Impacts profile schema validation and template rendering. UTF-8 and ISO `YYYY-MM` date readiness specified in `DOC-P2-04` Sec. 2 and `NFR-A11Y-02`. |
 
 ---
 
 ## 23.2 Account, Identity & Workspace Cardinality (`OQ-WS`)
 
-| ID | Question | Target Phase | Status | Notes |
+| ID | Question | Target Phase | Status | Notes & Phase 2 Traceability |
 |---|---|---|---|---|
-| `OQ-WS-01` | Which authentication methods are required for MVP (email + password, magic link, Google OAuth, GitHub OAuth, LinkedIn OAuth, SSO/SAML for B2B)? | Phase 2 / 3 | `Open` | Impacts `Identity` module and external OAuth setup. |
-| `OQ-WS-02` | Can an individual B2C user create multiple personal workspaces, or is each B2C user restricted to one personal workspace (while optionally joining B2B org workspaces)? | Phase 2 / 4 | `Open` | Impacts workspace switcher UX and schema constraints. |
-| `OQ-WS-03` | Does a single `Workspace` contain exactly one `Professional Profile` (1:1) or multiple `Professional Profiles` (1:N, for example in B2B or agency scenarios)? | Phase 2 / 4 | `Open` | Critical foreign-key cardinality decision before Phase 4 DB design. |
-| `OQ-WS-04` | Can an individual workspace invite collaborators/reviewers (for example mentors, career coaches, or editors), and with what permissions? | Phase 2 | `Open` | Impacts `WorkspaceMembers` role taxonomy. |
+| `OQ-WS-01` | Which authentication methods are required for MVP (email + password, magic link, Google OAuth, GitHub OAuth, LinkedIn OAuth, SSO/SAML for B2B)? | Phase 2 / 3 | `Open` | Impacts `Identity` module and external OAuth setup. Pluggable auth factor seam specified in `FR-IDN-01`, `FR-IDN-02`, `UJ-01`. |
+| `OQ-WS-02` | Can an individual B2C user create multiple personal workspaces, or is each B2C user restricted to one personal workspace (while optionally joining B2B org workspaces)? | Phase 2 / 4 | `Open` | Impacts workspace switcher UX and schema constraints. Scoped behind policy seam in `FR-WS-01`, `FR-WS-02` (`DOC-P2-01`). |
+| `OQ-WS-03` | Does a single `Workspace` contain exactly one `Professional Profile` (1:1) or multiple `Professional Profiles` (1:N, for example in B2B or agency scenarios)? | Phase 2 / 4 | `Open` | Critical foreign-key cardinality decision before Phase 4 DB design. Traced in `FR-WS-01`, `FR-PROF-01`, `DOC-P2-04` Sec. 2. |
+| `OQ-WS-04` | Can an individual workspace invite collaborators/reviewers (for example mentors, career coaches, or editors), and with what permissions? | Phase 2 | `Open` | Impacts `WorkspaceMembers` role taxonomy. `WS_EDITOR` and `WS_REVIEWER` modeled conditionally in `FR-AUTHZ-03`, `DOC-P2-03`, `UJ-09`. |
 
 ---
 
@@ -53,99 +54,99 @@ On 2026-12-19, Engineering Lead Ashish Nigam confirmed (`ADR-002`) that Portfoli
 
 ## 23.4 Template System (`OQ-TPL`)
 
-| ID | Question | Target Phase | Status | Notes |
+| ID | Question | Target Phase | Status | Notes & Phase 2 Traceability |
 |---|---|---|---|---|
-| `OQ-TPL-01` | How many starter templates and which persona categories (developer, designer, student, fresher, consultant, freelancer, business owner, general) must ship in MVP? | Phase 2 / 6 | `Open` | Guides Phase 6 UI/UX and template token scope. |
-| `OQ-TPL-02` | How are templates authored and packaged internally (structured JSON/schema + first-party component renderers vs sandboxed custom HTML/CSS templates)? | Phase 3 | `Open` | Security and rendering performance depend on avoiding untrusted script execution. |
-| `OQ-TPL-03` | What level of visual customization is exposed to end users (curated color/font presets vs granular spacing/section/custom CSS controls)? | Phase 2 / 6 | `Open` | Balances brand flexibility against visual quality guarantees. |
-| `OQ-TPL-04` | When a template receives a minor bugfix vs a breaking layout update, are published portfolios auto-upgraded on minor versions or strictly pinned until user republish? | Phase 3 / 4 | `Open` | Impacts `TemplateVersions` and `PublishedVersions` schema. |
+| `OQ-TPL-01` | How many starter templates and which persona categories (developer, designer, student, fresher, consultant, freelancer, business owner, general) must ship in MVP? | Phase 2 / 6 | `Open` | Guides Phase 6 UI/UX and template token scope. Persona categories defined in `FR-TPL-01`, `DOC-P2-04` Sec. 3.1. |
+| `OQ-TPL-02` | How are templates authored and packaged internally (structured JSON/schema + first-party component renderers vs sandboxed custom HTML/CSS templates)? | Phase 3 | `Open` | Security and rendering performance depend on avoiding untrusted script execution (`FR-TPL-02`, `NFR-SEC-04`). |
+| `OQ-TPL-03` | What level of visual customization is exposed to end users (curated color/font presets vs granular spacing/section/custom CSS controls)? | Phase 2 / 6 | `Open` | Balances brand flexibility against visual quality guarantees. Token contract modeled in `FR-TPL-02`, `DOC-P2-04` Sec. 3.1. |
+| `OQ-TPL-04` | When a template receives a minor bugfix vs a breaking layout update, are published portfolios auto-upgraded on minor versions or strictly pinned until user republish? | Phase 3 / 4 | `Open` | Impacts `TemplateVersions` and `PublishedVersions` schema (`FR-TPL-03`, `FR-ADM-01`). |
 
 ---
 
 ## 23.5 Professional Profile Model (`OQ-PROF`)
 
-| ID | Question | Target Phase | Status | Notes |
+| ID | Question | Target Phase | Status | Notes & Phase 2 Traceability |
 |---|---|---|---|---|
-| `OQ-PROF-01` | What is the exact canonical field list, required vs optional rules, and validation constraints for each profile entity (`Experience`, `Education`, `Skill`, `Project`, `Certification`, `Achievement`, custom sections)? | Phase 2 / 4 | `Open` | Needed for Phase 2 PRD and Phase 4 DB schema. |
-| `OQ-PROF-02` | Should users be able to import initial profile data from an existing resume PDF/DOCX upload or structured import, and if so, does imported text go through a user review step before saving? | Phase 2 | `Open` | High-value onboarding accelerator; must respect user approval rules. |
-| `OQ-PROF-03` | How should portfolio-specific or resume-specific text overrides relate to canonical `Professional Profile` fields (linked reference + presentation override vs prompt to update canonical profile)? | Phase 2 / 4 | `Open` | Core UX and data modeling detail under `ADR-004`. |
-| `OQ-PROF-04` | Are rich-text fields stored as structured blocks (for example JSON AST / Markdown subset) or sanitized HTML? | Phase 3 / 4 | `Open` | Impacts cross-rendering into both web portfolios and PDF/DOCX resumes. |
+| `OQ-PROF-01` | What is the exact canonical field list, required vs optional rules, and validation constraints for each profile entity (`Experience`, `Education`, `Skill`, `Project`, `Certification`, `Achievement`, custom sections)? | Phase 2 / 4 | `Open` | Proposed complete cross-industry field taxonomy documented in `DOC-P2-04` Sec. 2 (`FR-PROF-01`, `FR-PROF-02`). |
+| `OQ-PROF-02` | Should users be able to import initial profile data from an existing resume PDF/DOCX upload or structured import, and if so, does imported text go through a user review step before saving? | Phase 2 | `Open` | Staged user-reviewed import workflow specified in `FR-PROF-04` and `UJ-02` (`DOC-P2-01`, `DOC-P2-02`). |
+| `OQ-PROF-03` | How should portfolio-specific or resume-specific text overrides relate to canonical `Professional Profile` fields (linked reference + presentation override vs prompt to update canonical profile)? | Phase 2 / 4 | `Open` | Non-destructive override precedence and "Promote to Canonical" contract proposed in `FR-PROF-05` and `DOC-P2-04` Sec. 1.2. |
+| `OQ-PROF-04` | Are rich-text fields stored as structured blocks (for example JSON AST / Markdown subset) or sanitized HTML? | Phase 3 / 4 | `Open` | Impacts cross-rendering into both web portfolios and PDF/DOCX resumes (`FR-CMS-02`, `NFR-SEC-04`). |
 
 ---
 
 ## 23.6 Resume Presentation & Export Formats (`OQ-RES`)
 
-| ID | Question | Target Phase | Status | Notes |
+| ID | Question | Target Phase | Status | Notes & Phase 2 Traceability |
 |---|---|---|---|---|
-| `OQ-RES-01` | Which resume export/output formats are required in MVP (ATS-friendly PDF, DOCX, shareable hosted web resume URL, or multiple)? | Phase 2 / 3 | `Open` | Impacts server-side document generation stack in Phase 3. |
-| `OQ-RES-02` | How many distinct resume templates/layouts are required in MVP, and what page-fitting / ATS-compatibility rules apply? | Phase 2 / 6 | `Open` | Guides `Resume` rendering engine design. |
-| `OQ-RES-03` | Are saved `ResumeVersions` immutable snapshots of selected profile data at save time, live-linked views of current profile data, or user-selectable per version? | Phase 2 / 4 | `Open` | Critical for historical job-application tracking. |
-| `OQ-RES-04` | Is AI job-description tailoring (pasting a target job description to suggest bullet prioritization/phrasing without fabricating skills) in MVP or post-MVP (`Future`)? | Phase 2 | `Open` | Must enforce `ADR-005` anti-fabrication and user approval if included. |
+| `OQ-RES-01` | Which resume export/output formats are required in MVP (ATS-friendly PDF, DOCX, shareable hosted web resume URL, or multiple)? | Phase 2 / 3 | `Open` | Impacts server-side document generation stack in Phase 3 (`FR-RES-04`, `UJ-06`). |
+| `OQ-RES-02` | How many distinct resume templates/layouts are required in MVP, and what page-fitting / ATS-compatibility rules apply? | Phase 2 / 6 | `Open` | ATS structural integrity rules specified in `FR-RES-02` and `DOC-P2-04` Sec. 4.1. |
+| `OQ-RES-03` | Are saved `ResumeVersions` immutable snapshots of selected profile data at save time, live-linked views of current profile data, or user-selectable per version? | Phase 2 / 4 | `Open` | Immutable historical snapshot baseline proposed in `FR-RES-03` and `DOC-P2-04` Sec. 4.1. |
+| `OQ-RES-04` | Is AI job-description tailoring (pasting a target job description to suggest bullet prioritization/phrasing without fabricating skills) in MVP or post-MVP (`Future`)? | Phase 2 | `Open` | Grounded anti-fabrication tailoring contract modeled conditionally in `FR-AI-04`, `UJ-06`, and `DOC-P2-04` Sec. 5.1. |
 
 ---
 
 ## 23.7 AI Provider, Models, Prompts & Quotas (`OQ-AI`)
 
-| ID | Question | Target Phase | Status | Notes |
+| ID | Question | Target Phase | Status | Notes & Phase 2 Traceability |
 |---|---|---|---|---|
-| `OQ-AI-01` | Which external LLM/AI provider(s) and model tiers will back the provider-agnostic `AI` interface initially (for example OpenAI, Anthropic, Google Gemini, Azure OpenAI, AWS Bedrock)? | Phase 3 | `Open` | Adapter contract remains provider-agnostic per `ADR-005`. |
-| `OQ-AI-02` | Which exact fields and workflows support AI assistance in MVP (bio/headline rewrite, experience bullet improvement, project summary polish, skill extraction, grammar/tone tuning)? | Phase 2 | `Open` | Defines MVP AI endpoint and UI surface. |
-| `OQ-AI-03` | What per-user / per-workspace rate limits, token budgets, and abuse safeguards apply on free vs paid vs B2B tiers? | Phase 2 / 3 | `Open` | Prevents runaway inference cost. |
-| `OQ-AI-04` | How long are pending/rejected/approved `AISuggestions` and prompt/response metadata retained for auditability vs privacy minimization? | Phase 3 / 4 | `Open` | Coordinates `AI` module schema with privacy rules (`OQ-OPS-02`). |
+| `OQ-AI-01` | Which external LLM/AI provider(s) and model tiers will back the provider-agnostic `AI` interface initially (for example OpenAI, Anthropic, Google Gemini, Azure OpenAI, AWS Bedrock)? | Phase 3 | `Open` | Adapter contract remains provider-agnostic per `ADR-005` (`FR-AI-01`). |
+| `OQ-AI-02` | Which exact fields and workflows support AI assistance in MVP (bio/headline rewrite, experience bullet improvement, project summary polish, skill extraction, grammar/tone tuning)? | Phase 2 | `Open` | Proposed day-one capability catalog (`Headline`, `Summary`, `Experience`, `Project`) specified in `FR-AI-01` and `DOC-P2-04` Sec. 5.1. |
+| `OQ-AI-03` | What per-user / per-workspace rate limits, token budgets, and abuse safeguards apply on free vs paid vs B2B tiers? | Phase 2 / 3 | `Open` | Quota enforcement and `AIUsage` metering hooks specified in `FR-AI-05`, `FR-BILL-01`, `NFR-OBS-01`. |
+| `OQ-AI-04` | How long are pending/rejected/approved `AISuggestions` and prompt/response metadata retained for auditability vs privacy minimization? | Phase 3 / 4 | `Open` | Coordinates `AISuggestion` state machine (`FR-AI-02`, `DOC-P2-04` Sec. 5.2) with privacy rules (`OQ-OPS-02`, `NFR-PRIV-01..03`). |
 
 ---
 
 ## 23.8 Publishing, Domains & Snapshots (`OQ-PUB`)
 
-| ID | Question | Target Phase | Status | Notes |
+| ID | Question | Target Phase | Status | Notes & Phase 2 Traceability |
 |---|---|---|---|---|
-| `OQ-PUB-01` | Can a single workspace/profile publish multiple concurrent portfolios on different URLs/domains, or one live portfolio in MVP with multi-portfolio gated by plan/phase? | Phase 2 | `Open` | Schema should support 1:N portfolios cleanly even if MVP UI/plan caps count. |
-| `OQ-PUB-02` | What username/slug rules apply for `platform.com/{username}` and `{username}.platform.com` (character rules, cooldown/redirects on rename, reserved words list)? | Phase 2 / 5 | `Open` | Prevents broken links and namespace squatting. |
-| `OQ-PUB-03` | When a user edits canonical `Professional Profile` data, do already-published portfolios stay pinned to the last published snapshot until explicit `Republish`? | Phase 2 / 4 | `Open` | `ADR-006` favors explicit published snapshots; confirm UX expectation. |
-| `OQ-PUB-04` | For custom domains (`www.username.com` and apex `username.com`), which TLS/edge strategy will handle automated certificate issuance, renewal, and host routing? | Phase 3 / 12 | `Open` | Key infrastructure decision (for example Cloudflare for SaaS, Caddy/Let's Encrypt, AWS/Vercel/managed ingress). |
-| `OQ-PUB-05` | Are password-protected or unlisted/token-shared portfolios and resumes supported in addition to strictly `Draft (Private)` and `Published (Public)`? | Phase 2 | `Open` | Useful for job applicants sharing work samples privately with recruiters. |
+| `OQ-PUB-01` | Can a single workspace/profile publish multiple concurrent portfolios on different URLs/domains, or one live portfolio in MVP with multi-portfolio gated by plan/phase? | Phase 2 | `Open` | 1:N portfolio model preserved behind entitlement policy seam in `FR-PORT-01`, `FR-BILL-01`. |
+| `OQ-PUB-02` | What username/slug rules apply for `platform.com/{username}` and `{username}.platform.com` (character rules, cooldown/redirects on rename, reserved words list)? | Phase 2 / 5 | `Open` | Reserved system paths/subdomains and handle consistency rules specified in `FR-PUB-02`, `FR-PUB-03`, `DOC-P2-04` Sec. 3.3. |
+| `OQ-PUB-03` | When a user edits canonical `Professional Profile` data, do already-published portfolios stay pinned to the last published snapshot until explicit `Republish`? | Phase 2 / 4 | `Open` | Explicit `PublishedVersion` snapshot isolation baseline defined in `INV-05`, `FR-PUB-01`, `UJ-05`. |
+| `OQ-PUB-04` | For custom domains (`www.username.com` and apex `username.com`), which TLS/edge strategy will handle automated certificate issuance, renewal, and host routing? | Phase 3 / 12 | `Open` | DNS challenge and anti-takeover lifecycle specified in `FR-PUB-04`, `NFR-SEC-03`, `DOC-P2-04` Sec. 3.3. |
+| `OQ-PUB-05` | Are password-protected or unlisted/token-shared portfolios and resumes supported in addition to strictly `Draft (Private)` and `Published (Public)`? | Phase 2 | `Open` | Server-verified restricted sharing seam specified in `FR-PUB-05` and `DOC-P2-03` (`SHARED_LINK_VIEWER`). |
 
 ---
 
 ## 23.9 B2B Organization Model (`OQ-B2B`)
 
-| ID | Question | Target Phase | Status | Notes |
+| ID | Question | Target Phase | Status | Notes & Phase 2 Traceability |
 |---|---|---|---|---|
-| `OQ-B2B-01` | When a college, university, or company onboards a user, does the user retain lifelong personal ownership of their `Professional Profile` after graduating or leaving the organization? | Phase 2 / 4 | `Open` | Essential trust, privacy, and workspace/account portability question. |
-| `OQ-B2B-02` | What capabilities do `Organization Administrators` have (bulk CSV/SSO invite, cohort grouping, template branding, aggregate completion analytics, portfolio review/approval gates)? | Phase 2 | `Open` | Defines `Organization` module boundaries. |
-| `OQ-B2B-03` | Can B2B organizations enforce custom institutional domains/subdomains (for example `portfolios.college.edu/student`) or co-branded templates? | Phase 2 / 3 | `Open` | Impacts domain routing and template theming. |
-| `OQ-B2B-04` | Is B2B organizational onboarding included in initial launch or scheduled immediately post-B2C MVP while preserving B2B-ready workspace/org data structures in Phase 4? | Phase 2 | `Open` | Clarifies Phase 9 milestone sequencing. |
+| `OQ-B2B-01` | When a college, university, or company onboards a user, does the user retain lifelong personal ownership of their `Professional Profile` after graduating or leaving the organization? | Phase 2 / 4 | `Open` | Personal profile portability and org boundary modeled in `FR-ORG-03`, `UJ-08`, and `DOC-P2-03` Sec. 4.2. |
+| `OQ-B2B-02` | What capabilities do `Organization Administrators` have (bulk CSV/SSO invite, cohort grouping, template branding, aggregate completion analytics, portfolio review/approval gates)? | Phase 2 | `Open` | `ORG_ADMIN` and `ORG_REVIEWER` boundaries specified in `FR-ORG-02`, `FR-ORG-04`, `DOC-P2-03` Sec. 2.2 & 3. |
+| `OQ-B2B-03` | Can B2B organizations enforce custom institutional domains/subdomains (for example `portfolios.college.edu/student`) or co-branded templates? | Phase 2 / 3 | `Open` | Scoped in `FR-ORG-03`, `DOC-P2-03` Sec. 3, and `DOC-P2-05` Sec. 2. |
+| `OQ-B2B-04` | Is B2B organizational onboarding included in initial launch or scheduled immediately post-B2C MVP while preserving B2B-ready workspace/org data structures in Phase 4? | Phase 2 | `Open` | MVP tenancy foundation (`FR-ORG-01`) + `Phase-Next` B2B portal phasing proposed in `DOC-P2-05` Sec. 2. |
 
 ---
 
 ## 23.10 Billing, Plans & Payment Gateway (`OQ-BILL`)
 
-| ID | Question | Target Phase | Status | Notes |
+| ID | Question | Target Phase | Status | Notes & Phase 2 Traceability |
 |---|---|---|---|---|
-| `OQ-BILL-01` | What are the exact free vs paid B2C plan tiers and feature entitlements (number of portfolios/resumes, custom domains, premium templates, AI monthly credits, watermark removal)? | Phase 2 | `Open` | **Do not implement billing gates before approval.** |
-| `OQ-BILL-02` | How is B2B priced and billed (per-active-seat subscription, annual cohort package, invoice/PO billing vs self-serve card/UPI checkout)? | Phase 2 | `Open` | Impacts `Billing` module design. |
-| `OQ-BILL-03` | Which payment gateway(s) and currencies must be supported (for example Razorpay for India + Stripe for global, GST/tax invoicing requirements)? | Phase 3 / 5 | `Open` | Prior mention of Razorpay was illustrative only, not yet confirmed. |
+| `OQ-BILL-01` | What are the exact free vs paid B2C plan tiers and feature entitlements (number of portfolios/resumes, custom domains, premium templates, AI monthly credits, watermark removal)? | Phase 2 | `Open` | **Do not implement billing gates before approval.** Isolated behind declarative `EntitlementService` seam (`FR-BILL-01`). |
+| `OQ-BILL-02` | How is B2B priced and billed (per-active-seat subscription, annual cohort package, invoice/PO billing vs self-serve card/UPI checkout)? | Phase 2 | `Open` | Impacts `Billing` module design (`FR-BILL-01`, `FR-BILL-02`). |
+| `OQ-BILL-03` | Which payment gateway(s) and currencies must be supported (for example Razorpay for India + Stripe for global, GST/tax invoicing requirements)? | Phase 3 / 5 | `Open` | Prior mention of Razorpay was illustrative only, not yet confirmed (`FR-BILL-02`). |
 
 ---
 
 ## 23.11 Technology Stack & Cloud Infrastructure (`OQ-TECH`)
 
-| ID | Question | Target Phase | Status | Notes |
+| ID | Question | Target Phase | Status | Notes & Phase 2 Traceability |
 |---|---|---|---|---|
-| `OQ-TECH-01` | Which primary backend language/framework and frontend framework will power the modular monolith (for example Next.js/TypeScript full-stack vs React/Next.js + ASP.NET Core vs alternative)? | Phase 3 | `Open` | **Must be resolved in Phase 3 before any `src/` scaffolding.** |
+| `OQ-TECH-01` | Which primary backend language/framework and frontend framework will power the modular monolith (for example Next.js/TypeScript full-stack vs React/Next.js + ASP.NET Core vs alternative)? | Phase 3 | `Open` | **Must be resolved in Phase 3 before any `src/` scaffolding.** Kept 100% stack-neutral in `DOC-P2-01..05`. |
 | `OQ-TECH-02` | Which primary relational database engine (for example PostgreSQL vs SQL Server) and ORM/query layer will be used? | Phase 3 | `Open` | Governs Phase 4 physical schema types, JSONB usage, and indexing. |
-| `OQ-TECH-03` | Which caching, rate-limiting, and background job mechanism will be used (for example Redis + worker queue vs database-backed queue)? | Phase 3 | `Open` | Needed for async PDF/DOCX exports, DNS verification polling, and AI metering. |
-| `OQ-TECH-04` | Which cloud provider, compute runtime, object storage, and CDN/edge network will host staging and production environments? | Phase 3 / 12 | `Open` | Governs `infrastructure/` IaC and operational cost profile. |
-| `OQ-TECH-05` | Which transactional email provider will handle verification, password reset, org invitations, and domain alerts? | Phase 3 / 5 | `Open` | Needed for `Identity`, `Organization`, and `Publishing` notifications. |
-| `OQ-TECH-06` | Which observability stack (logs, metrics, traces, error tracking) will be standardized across environments? | Phase 3 / 8 | `Open` | Supports Phase 12/13 operational readiness. |
+| `OQ-TECH-03` | Which caching, rate-limiting, and background job mechanism will be used (for example Redis + worker queue vs database-backed queue)? | Phase 3 | `Open` | Needed for async PDF/DOCX exports, DNS verification polling, and AI metering (`NFR-PERF-03`, `NFR-REL-03`). |
+| `OQ-TECH-04` | Which cloud provider, compute runtime, object storage, and CDN/edge network will host staging and production environments? | Phase 3 / 12 | `Open` | Governs `infrastructure/` IaC and operational cost profile (`NFR-PERF-01`, `NFR-REL-02`). |
+| `OQ-TECH-05` | Which transactional email provider will handle verification, password reset, org invitations, and domain alerts? | Phase 3 / 5 | `Open` | Needed for `Identity` (`FR-IDN-01,04`), `Organization` (`FR-ORG-02`), and `Publishing` notifications. |
+| `OQ-TECH-06` | Which observability stack (logs, metrics, traces, error tracking) will be standardized across environments? | Phase 3 / 8 | `Open` | Supports `NFR-OBS-01` and Phase 12/13 operational readiness. |
 
 ---
 
 ## 23.12 Operations, Privacy & Compliance (`OQ-OPS`)
 
-| ID | Question | Target Phase | Status | Notes |
+| ID | Question | Target Phase | Status | Notes & Phase 2 Traceability |
 |---|---|---|---|---|
-| `OQ-OPS-01` | Which data protection and privacy regulations govern initial launch markets (for example India DPDP Act, GDPR, CCPA, FERPA considerations for educational institutions)? | Phase 2 / 3 | `Open` | Impacts consent capture, data residency, and user export/deletion workflows. |
-| `OQ-OPS-02` | What are the exact account deletion, workspace archival, published-URL takedown, and AI log retention SLAs when a user requests data erasure? | Phase 2 / 4 | `Open` | Must cascade cleanly across DB backups, media storage, and CDN caches. |
-| `OQ-OPS-03` | What abuse-prevention and content-moderation controls are required on public portfolios (spam/phishing reporting, prohibited content takedown, automated link scanning)? | Phase 2 / 12 | `Open` | Protects platform domain reputation on `platform.com/*` and `*.platform.com`. |
-| `OQ-OPS-04` | What target RTO (Recovery Time Objective), RPO (Recovery Point Objective), and uptime SLO apply for public portfolio serving vs authoring dashboard? | Phase 3 / 12 | `Open` | Guides backup frequency and multi-AZ / CDN caching design. |
+| `OQ-OPS-01` | Which data protection and privacy regulations govern initial launch markets (for example India DPDP Act, GDPR, CCPA, FERPA considerations for educational institutions)? | Phase 2 / 3 | `Open` | Impacts consent capture, portability (`FR-WS-03`, `NFR-PRIV-02`), and erasure (`NFR-PRIV-03`). |
+| `OQ-OPS-02` | What are the exact account deletion, workspace archival, published-URL takedown, and AI log retention SLAs when a user requests data erasure? | Phase 2 / 4 | `Open` | Cascade requirements modeled in `FR-IDN-04`, `FR-WS-03`, `FR-MED-02`, and `NFR-PRIV-03`. |
+| `OQ-OPS-03` | What abuse-prevention and content-moderation controls are required on public portfolios (spam/phishing reporting, prohibited content takedown, automated link scanning)? | Phase 2 / 12 | `Open` | Emergency URL suspension and audited moderation workflow specified in `FR-ADM-02` and `UJ-10`. |
+| `OQ-OPS-04` | What target RTO (Recovery Time Objective), RPO (Recovery Point Objective), and uptime SLO apply for public portfolio serving vs authoring dashboard? | Phase 3 / 12 | `Open` | Proposed baseline SLOs (`99.9%` public / `99.5%` studio, `RPO <= 1h`, `RTO <= 4h`) documented in `NFR-REL-02..03` for confirmation. |
