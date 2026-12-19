@@ -13,7 +13,7 @@ Portfolio Builder follows a structured 15-phase lifecycle (`Phase 0` through `Ph
 |---|---|---|---|---|
 | **Phase 0** | Project Initiation | Root, `.cursor/rules/`, `docs/00-project-management/` | **Complete (Pending PR Review)** | Engineering Lead |
 | **Phase 1** | Existing System Analysis | `docs/01-existing-system-analysis/` | **Closed via `ADR-002` (Greenfield)** | Engineering Lead (Approved 2026-12-19) |
-| **Phase 2** | Product Discovery & Requirements | `docs/02-product-requirements/` | **Next Gated Phase** | Engineering Lead |
+| **Phase 2** | Product Discovery & Requirements | `docs/02-product-requirements/` | **In Review (Pending Phase 2 Gate Approval)** | Engineering Lead |
 | **Phase 3** | System Architecture Design | `docs/03-system-architecture/` | `Pending Phase Gate` | Engineering Lead |
 | **Phase 4** | Database Design | `docs/04-database-design/` | `Pending Phase Gate` | Engineering Lead |
 | **Phase 5** | API & Integration Design | `docs/05-api-design/` | `Pending Phase Gate` | Engineering Lead |
@@ -52,12 +52,14 @@ Portfolio Builder follows a structured 15-phase lifecycle (`Phase 0` through `Ph
 ### Phase 2: Product Discovery & Detailed Requirements
 - **Purpose:** Define unambiguous MVP vs post-MVP functional scope, user personas, role-permission matrix, workspace cardinality rules, profile field taxonomy, portfolio/template requirements, resume workflows, and AI user journeys.
 - **Expected Outputs (`docs/02-product-requirements/`):**
-  - Product Requirements Document (PRD)
-  - User Personas & End-to-End User Journeys (B2C MVP + B2B extensibility requirements)
-  - Role & Permission Matrix
-  - MVP Scope Boundary & Acceptance Criteria Catalog
-  - Updated `03-Open-Questions-Register.md` resolving Phase-2-targeted questions
-- **Review Gate Criteria:** Engineering Lead approves PRD, role matrix, and MVP feature set before Phase 3 begins.
+  - [`README.md`](../02-product-requirements/README.md) - Phase 2 deliverable index and gate checklist
+  - [`01-Product-Requirements-Document.md`](../02-product-requirements/01-Product-Requirements-Document.md) - Product vision, domain invariants, and module-by-module functional requirements (`FR-*`)
+  - [`02-Personas-and-User-Journeys.md`](../02-product-requirements/02-Personas-and-User-Journeys.md) - B2C/B2B personas (`P-*`) and end-to-end user journeys (`UJ-01..10`)
+  - [`03-Roles-and-Permissions-Matrix.md`](../02-product-requirements/03-Roles-and-Permissions-Matrix.md) - Server-enforced RBAC and tenant isolation matrix (`ADR-003`)
+  - [`04-Domain-Content-and-AI-Workflows.md`](../02-product-requirements/04-Domain-Content-and-AI-Workflows.md) - Canonical `ProfessionalProfile` field taxonomy, `Portfolio`/`Resume` presentation contracts, 3-mode publishing rules, and `AISuggestion` state machine
+  - [`05-Non-Functional-Requirements-and-Traceability.md`](../02-product-requirements/05-Non-Functional-Requirements-and-Traceability.md) - Non-functional requirements (`NFR-*`), release scope phasing, `OQ-*` decision mapping, and Requirements Traceability Matrix (`RTM`)
+  - Cross-referenced [`03-Open-Questions-Register.md`](03-Open-Questions-Register.md) preserving all unresolved `Open` decisions for Engineering Lead sign-off
+- **Review Gate Criteria:** Engineering Lead approves PRD, role matrix, MVP feature set, and Phase-2-targeted `OQ-*` decisions before Phase 3 begins.
 
 ### Phase 3: System Architecture Design
 - **Purpose:** Select and record the concrete technology stack via ADRs, define the modular monolith runtime topology, specify module boundaries and contracts, and design multi-mode domain routing, template rendering, media storage, background jobs, and provider-agnostic AI orchestration.
