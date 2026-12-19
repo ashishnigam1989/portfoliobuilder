@@ -19,6 +19,11 @@ Always keep these five core concepts distinct in terminology, domain models, sch
 4. **Portfolio:** Separate visual web presentation derived from `Professional Profile` using versioned `Templates`, section ordering, visibility toggles, theme settings, and publishing modes (path URL, platform subdomain, custom domain).
 5. **Resume:** Separate role-specific document/presentation derived from `Professional Profile` with independent layout, item selection, formatting, and version history. Never model a resume as a raw export of a portfolio page.
 
+## Approved Technology Stack Baseline (`Confirmed` via `ADR-007`..`ADR-011`)
+- **Frontend (`ADR-007`):** `Next.js` (TypeScript, App Router) for Workspace Studio and SSR/ISR public portfolios, calling `FastAPI` strictly via typed OpenAPI 3.1 contracts (zero direct DB or Redis access in Next.js).
+- **Backend & Async Workers (`ADR-007`, `ADR-008`):** `Python 3.12+ FastAPI` modular monolith (`Pydantic v2`) + `PostgreSQL 16+` (`SQLAlchemy 2.0` async + `Alembic`) + `Redis 7+` + Python `ARQ` async worker from the same codebase.
+- **Cloud & Gateways (`ADR-009`..`ADR-011`):** `AWS` native (`ECS Fargate`, `RDS`, `ElastiCache`, `S3` presigned URLs, `CloudFront` + `ALB` + `ACM` + custom-domain TLS quota governance), `OpenAI` primary + `Anthropic` fallback AI gateway, and `Razorpay` (India) + `Stripe` (Global) billing gateway.
+
 ## Phase Gate Discipline
 - Always check `AGENTS.md` and `docs/00-project-management/02-Delivery-Roadmap-and-Gates.md` before starting work.
-- Do **not** select or scaffold application frameworks, databases, billing gateways, or AI vendor SDKs until their respective design phase gates are formally approved by the Engineering Lead.
+- Do **not** scaffold application code in `src/`, `tests/`, `infrastructure/`, or `scripts/` before Phase 8 (`Engineering Foundation & Setup`) after Phases 3-7 design gates are approved by the Engineering Lead.
