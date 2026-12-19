@@ -15,8 +15,8 @@ Portfolio Builder follows a structured 15-phase lifecycle (`Phase 0` through `Ph
 | **Phase 1** | Existing System Analysis | `docs/01-existing-system-analysis/` | **Closed via `ADR-002` (Greenfield)** | Engineering Lead (Approved 2026-12-19) |
 | **Phase 2** | Product Discovery & Requirements | `docs/02-product-requirements/` | **Approved & Merged** | Engineering Lead (Merged 2026-12-19) |
 | **Phase 3** | System Architecture Design | `docs/03-system-architecture/` | **Approved & Merged** | Engineering Lead (Merged 2026-12-19) |
-| **Phase 4** | Database Design | `docs/04-database-design/` | **In Review (Pending Phase 4 Gate Approval)** | Engineering Lead |
-| **Phase 5** | API & Integration Design | `docs/05-api-design/` | `Pending Phase Gate` | Engineering Lead |
+| **Phase 4** | Database Design | `docs/04-database-design/` | **Approved & Merged** | Engineering Lead (Merged 2026-12-19) |
+| **Phase 5** | API & Integration Design | `docs/05-api-design/` | **In Review (Pending Phase 5 Gate Approval)** | Engineering Lead |
 | **Phase 6** | UI/UX Design & Wireframes | `docs/06-ui-ux/` | `Pending Phase Gate` | Engineering Lead |
 | **Phase 7** | Development Planning & Backlog | `docs/07-development-planning/` | `Pending Phase Gate` | Engineering Lead |
 | **Phase 8** | Engineering Foundation & Setup | `docs/08-development-setup/` | `Pending Phase Gate` | Engineering Lead |
@@ -89,11 +89,14 @@ Portfolio Builder follows a structured 15-phase lifecycle (`Phase 0` through `Ph
 ### Phase 5: API & Integration Design
 - **Purpose:** Define explicit internal and HTTP/API contracts, authentication/session mechanisms, workspace authorization middleware behavior, validation schemas, error envelopes, rate limits, webhook contracts, and AI/domain state machines.
 - **Expected Outputs (`docs/05-api-design/`):**
-  - OpenAPI / Endpoint Contract Specifications across all modules
-  - Authentication, Session & Server-Side Workspace Authorization Specification
-  - Standard Error Envelope, Pagination, Validation & Rate-Limit Rules
-  - External Integration Contracts (AI Provider Adapter, DNS/TLS Verification, Object Storage, Future Billing Seam)
-- **Review Gate Criteria:** Engineering Lead approves API contracts before UI wiring or backend endpoint coding starts.
+  - [`README.md`](../05-api-design/README.md) - Phase 5 deliverable index, guardrails summary, and gate checklist
+  - [`01-API-Architecture-and-OpenAPI-Standards.md`](../05-api-design/01-API-Architecture-and-OpenAPI-Standards.md) - `FastAPI` `Pydantic v2` (`extra="forbid"`) -> OpenAPI 3.1 -> `Next.js` SDK pipeline, `/api/v1` URI & RLS binding, `__Host-pb_session` + `X-CSRF-Token`, step-up elevation, `If-Match`/`version`, `Idempotency-Key`, keyset pagination, RFC 9457 `error_code` registry, and Redis `RateLimit-*` tiers
+  - [`02-Auth-Workspace-and-Organization-APIs.md`](../05-api-design/02-Auth-Workspace-and-Organization-APIs.md) - RBAC permission keys, `Identity` auth/OAuth/session/step-up/deletion flows, `Workspace` CRUD/invitations/review comments/GDPR export, and B2B `Organization` cohorts, readiness reviews, and alumni portability
+  - [`03-Profile-Template-Portfolio-and-Resume-APIs.md`](../05-api-design/03-Profile-Template-Portfolio-and-Resume-APIs.md) - `ProfessionalProfile` + all `18` career section/join/staging CRUD, bulk reorder, and reviewed import staging; `Template`/`TemplateVersion` catalog; `Portfolio` authoring, lossless template switch, overrides, preview, and `PublishedVersion` lifecycle; `Resume` curation, `ResumeVersion` history, and async `ARQ` PDF/DOCX exports
+  - [`04-Public-Resolver-Custom-Domain-and-Analytics-APIs.md`](../05-api-design/04-Public-Resolver-Custom-Domain-and-Analytics-APIs.md) - Public 3-mode SSR/ISR portfolio resolver, `ETag` & `Next.js` revalidation hooks, `SlugReservation` & `CustomDomain` DNS/ACM lifecycle, Tier 2 `/internal/v1/domains/tls-allow`, and cookieless analytics beacons & rollups
+  - [`05-AI-Media-Billing-and-Admin-APIs.md`](../05-api-design/05-AI-Media-Billing-and-Admin-APIs.md) - `AISuggestion` generation & mandatory `approve`/`edit-and-approve`/`reject` review transitions + `AIUsage` quotas, S3 presigned `MediaAsset` upload/quarantine flows, `Razorpay`/`Stripe` checkout & raw-body HMAC webhooks, moderation/support consoles, `AuditLog` queries, and `/health/*` probes
+  - [`06-Endpoint-Catalog-and-Traceability-Matrix.md`](../05-api-design/06-Endpoint-Catalog-and-Traceability-Matrix.md) - Master endpoint catalog (`1..16` modules, RBAC keys, `67/67` PostgreSQL tables), `Open` question API seams, and Phase 8-10 API security/isolation test matrix
+- **Review Gate Criteria:** Engineering Lead approves API contracts (`DOC-P5-01`..`DOC-P5-06`) before UI wiring in Phase 6 or backend endpoint scaffolding in Phase 8 starts.
 
 ### Phase 6: UI/UX Design & Wireframe Specification
 - **Purpose:** Define information architecture, navigation, responsive layouts, profile/portfolio/resume authoring UX, side-by-side AI suggestion review UI (`Reject / Edit / Approve`), publishing/domain setup wizard, and initial starter template specifications.
