@@ -1,7 +1,7 @@
 # AGENTS.md - Portfolio Builder Governance and AI Agent Instructions
 
 **Repository:** `ashishnigam1989/portfoliobuilder`  
-**Baseline Status:** Phase 0 (Project Initiation) | Greenfield Baseline Confirmed (`ADR-002`)  
+**Baseline Status:** Phase 3 (System Architecture Design) | Greenfield Baseline Confirmed (`ADR-002`) | Tech Stack Confirmed (`ADR-007`..`ADR-011`)  
 **Last Updated:** 2026-12-19
 
 This file defines mandatory operating instructions for Cursor, AI coding agents, and human contributors working in `ashishnigam1989/portfoliobuilder`. Every task in this repository must comply with these rules.
@@ -36,7 +36,7 @@ All technical, product, architectural, and operational statements in this reposi
 | `Future` | Post-MVP or roadmap capability intentionally deferred beyond initial delivery scope. | Preserve extension seams where cost-free, but do not build prematurely. |
 
 ### Zero Silent Assumptions Rule
-Never silently decide, hardcode, or assume an answer to any item marked `Open` in `docs/00-project-management/03-Open-Questions-Register.md`. This includes technology stack selection, authentication providers, workspace cardinality, billing/plan quotas, payment gateways, AI vendor selection, resume export formats, and B2B organization ownership semantics. When a task depends on an `Open` item, surface the dependency clearly and pause for Engineering Lead sign-off.
+Never silently decide, hardcode, or assume an answer to any item marked `Open` in `docs/00-project-management/03-Open-Questions-Register.md`. While the core technology stack, cloud topology, AI providers, and dual payment gateways are now `Confirmed` (`ADR-007`..`ADR-011`), remaining `Open` items include OAuth/SSO provider scope, workspace/profile cardinality, commercial billing plan tiers and quotas, transactional email vendor, resume export format set, and B2B organization ownership nuances. When a task depends on an `Open` item, surface the dependency clearly and pause for Engineering Lead sign-off.
 
 ---
 
@@ -88,13 +88,22 @@ Agents must respect the active project phase and never jump ahead to unapproved 
 | Phase 14 | Documentation & Handover | `docs/14-handover/` | Complete architecture, operational, and contributor handover package. |
 
 **Prohibited Premature Actions:**
-- Do NOT scaffold frontend, backend, ORM, or database frameworks while Tech Stack remains `Open` (prior to Phase 3 gate approval and Phase 8 execution).
-- Do NOT write database migrations prior to Phase 4 schema approval.
-- Do NOT implement billing plans, subscription gates, or payment gateway integrations while monetization questions remain `Open`.
+- Do NOT scaffold application code in `src/`, `tests/`, `infrastructure/`, or `scripts/` prior to **Phase 8 (`Engineering Foundation & Setup`)** after Phases 3-7 design gates are formally approved.
+- Do NOT write database migrations (`Alembic`) prior to Phase 4 schema approval and Phase 8 setup.
+- Do NOT hardcode commercial billing plans, subscription paywalls, or tier limits while `OQ-BILL-01` and `OQ-BILL-02` remain `Open` (keep feature gates behind declarative `EntitlementServicePort` checks per `ADR-011`).
 
 ---
 
-## 5. Module Boundaries (Modular Monolith Mandate)
+## 5. Approved Stack & Module Boundaries (`ADR-001`, `ADR-007`..`ADR-011`)
+
+### 5.1 Approved Technology Stack Baseline (`Confirmed`)
+- **Frontend (`ADR-007`):** `Next.js` (TypeScript, App Router) serving the Workspace Studio and SSR/ISR SEO-optimized public portfolios, communicating **exclusively** with `FastAPI` via generated typed OpenAPI 3.1 contracts (**zero direct PostgreSQL, Redis, AI SDK, or payment secret access in Next.js**).
+- **Backend Modular Monolith (`ADR-007`):** `Python 3.12+` with `FastAPI` and `Pydantic v2` owning all 16 bounded domain modules, server-side `Workspace` RBAC/isolation (`ADR-003`), AI orchestration, and billing webhooks.
+- **Persistence & Async Workers (`ADR-008`):** `PostgreSQL 16+` + `SQLAlchemy 2.0` async (`asyncpg`, `SqlAlchemyUnitOfWork`, `WorkspaceScopedRepository`) + `Alembic` migrations + `Redis 7+` + Python **`ARQ`** `asyncio` workers/cron sharing the monolith codebase.
+- **Cloud & 3-Mode Custom Domains (`ADR-009`):** `AWS` native (`ECS Fargate` for `web`/`api`/`worker`, `RDS PostgreSQL`, `ElastiCache Redis`, `S3` presigned URLs + CloudFront OAC, `AWS Secrets Manager`/`KMS`, `CloudFront` + `ALB` + `ACM` with two-tier custom-domain TLS quota management).
+- **AI & Dual-Billing Gateways (`ADR-010`, `ADR-011`):** Provider-agnostic `AIGatewayPort` (`OpenAI` primary + `Anthropic` fallback) and provider-agnostic `PaymentGatewayPort` (`Razorpay` for India + `Stripe` for global) decoupled from domain logic via `EntitlementServicePort`.
+
+### 5.2 Module Boundaries (Modular Monolith Mandate)
 
 When designing or implementing system components (Phases 3+), preserve explicit boundaries across these logical modules:
 

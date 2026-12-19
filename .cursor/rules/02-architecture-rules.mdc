@@ -5,24 +5,25 @@ alwaysApply: true
 
 # Architecture Rules
 
-## Modular Monolith Mandate (`ADR-001`)
-- Start and evolve Portfolio Builder as a **modular monolith**, not distributed microservices.
-- Enforce clean internal boundaries across domain modules:
+## Modular Monolith & Runtime Boundary (`ADR-001`, `ADR-007`, `ADR-008`)
+- Build Portfolio Builder as a **Python `FastAPI` modular monolith** (`Pydantic v2`, `SQLAlchemy 2.0` async, `Alembic`, `Redis`, `ARQ` async worker) paired with a **`Next.js` (TypeScript, App Router)** web/SSR tier (`ADR-007`, `ADR-008`).
+- `Next.js` has **zero direct database, Redis, AI SDK, or payment secret access** and communicates exclusively with `FastAPI` over generated typed OpenAPI 3.1 contracts.
+- Enforce clean acyclic boundaries across all 16 domain modules in `FastAPI`:
   `Identity`, `Authorization`, `Workspace`, `Organization`, `Profile`, `Portfolio`, `CMS`, `Templates`, `Publishing`, `Resume`, `AI`, `Media`, `Billing`, `Analytics`, `Admin`, and `Audit`.
-- Modules must interact through explicit application service interfaces or domain contracts. Avoid direct cross-module table writes or circular module dependencies.
+- Modules interact strictly through public application facades/DTOs (`contracts.py`) inside a `SqlAlchemyUnitOfWork`. Never import another module's `SQLAlchemy` ORM models or perform cross-module table writes.
 
 ## Data vs Presentation Separation (`ADR-004`)
 - `Profile` owns canonical structured career facts (`ProfessionalProfile`, `Experience`, `Education`, `Skill`, `Project`, `Certification`, `Achievement`).
-- `Templates` defines reusable, versioned layout schemas, theme tokens, and rendering contracts; never build separate hardcoded applications per template.
+- `Templates` defines reusable, versioned layout schemas, theme tokens, and first-party RSC rendering contracts; never build separate hardcoded applications per template or execute untrusted user scripts.
 - `Portfolio` and `Resume` reference and project `Profile` records with presentation-specific selection, ordering, formatting, and versioned snapshots without mutating or duplicating canonical profile truth unnecessarily.
 
-## Publishing & Routing Architecture (`ADR-006`)
-- Design portfolio resolution to support all three confirmed URL modes cleanly:
+## Publishing, Edge Routing & AWS Custom-Domain TLS (`ADR-006`, `ADR-009`)
+- Resolve immutable `PublishedVersion` snapshots cleanly across all three confirmed URL modes on `AWS` (`CloudFront` + `ALB` + `ACM` + `Next.js` SSR/ISR):
   1. Path-based URL (`platform.com/username`)
-  2. Platform subdomain (`username.platform.com`)
-  3. Verified custom domain (`www.username.com`)
-- Separate mutable **draft** state from immutable/versioned **published** state so live portfolios never break or leak unapproved edits during editing.
+  2. Platform subdomain (`username.platform.com` via wildcard ACM)
+  3. Verified custom domain (`www.username.com` via isolated per-tenant ACM on CloudFront Multi-Tenant distribution + Tier 2 NLB/ACME overflow seam protecting ACM quotas)
+- Separate mutable **draft** state from immutable **published** snapshots and keep private/draft `S3` media isolated from published CloudFront OAC assets.
 
-## AI Service Abstraction (`ADR-005`)
-- Isolate all LLM/AI provider integrations behind a provider-agnostic interface inside the `AI` module.
-- Centralize prompt templates, model version metadata, token/usage metering, timeout/retry handling, input minimization, and output validation inside the `AI` module rather than calling vendor SDKs directly from controllers or UI components.
+## Provider-Agnostic AI & Dual-Billing Gateways (`ADR-005`, `ADR-010`, `ADR-011`)
+- Isolate all LLM calls inside `AI` behind `AIGatewayPort` (`OpenAI` primary adapter + `Anthropic` circuit-breaker fallback), enforcing data minimization, deterministic anti-fabrication validation, `AISuggestion` human review, and `AIUsage` metering.
+- Isolate payment providers inside `Billing` behind `PaymentGatewayPort` (`Razorpay` for India + `Stripe` for global) with HMAC-verified idempotent webhooks, exposing only declarative `EntitlementServicePort` checks to product modules.

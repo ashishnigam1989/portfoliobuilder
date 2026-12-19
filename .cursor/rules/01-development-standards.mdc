@@ -7,14 +7,15 @@ alwaysApply: true
 
 ## Epistemic & Decision Discipline
 - Respect the project classification tags: `Confirmed`, `Proposed`, `Verified`, `Inferred`, `Open`, and `Future`.
-- **Never silently resolve `Open` questions:** Before implementing any feature touching an `Open` item in `docs/00-project-management/03-Open-Questions-Register.md` (including tech stack, auth flows, workspace cardinality, billing/quotas, AI providers, or B2B admin rules), stop and ask for Engineering Lead approval.
-- Ground all technical claims in repository evidence (`Verified`) or approved ADRs (`Confirmed`).
+- **Never silently resolve `Open` questions:** Before implementing any feature touching an `Open` item in `docs/00-project-management/03-Open-Questions-Register.md` (including OAuth/SSO providers `OQ-WS-01`, workspace/profile cardinality `OQ-WS-02..03`, commercial plan tiers/quotas `OQ-BILL-01..02`, transactional email vendor `OQ-TECH-05`, or B2B admin rules `OQ-B2B-*`), stop and ask for Engineering Lead approval.
+- Ground all technical claims in repository evidence (`Verified`) or approved ADRs (`Confirmed`, `ADR-001`..`ADR-011`).
 
-## Code Quality & Delivery Practices
-- Keep changes small, cohesive, and scoped strictly to the active phase and approved task.
+## Code Quality & Stack Practices (Phases 8+)
+- Keep changes small, cohesive, and scoped strictly to the active phase and approved task (zero `src/` scaffolding prior to Phase 8).
+- Enforce the `ADR-007` & `ADR-008` stack discipline: `Next.js` (TypeScript, App Router) consumes generated OpenAPI 3.1 types with **zero direct DB/Redis access**; `Python FastAPI` owns `Pydantic v2` validation, `SQLAlchemy 2.0` async `WorkspaceScopedRepository` queries, `Alembic` expand/contract migrations, and `ARQ` async worker tasks.
 - Write clear, self-explanatory code; reserve comments for non-obvious invariants, security constraints, or architectural trade-offs.
 - Validate all external inputs at system boundaries and return structured, non-leaky error responses.
-- Never commit secrets, credentials, API keys, or environment-specific `.env` files.
+- Never commit secrets, credentials, API keys, or environment-specific `.env` files (use `AWS Secrets Manager` + `KMS` in cloud environments).
 
 ## Testing & Definition of Done
 Every implementation change (Phases 8+) must satisfy the full Definition of Done in `AGENTS.md`:

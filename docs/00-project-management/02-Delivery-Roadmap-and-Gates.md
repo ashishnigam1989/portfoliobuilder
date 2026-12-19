@@ -11,10 +11,10 @@ Portfolio Builder follows a structured 15-phase lifecycle (`Phase 0` through `Ph
 
 | Phase | Name | Target Directory | Current Status | Review Gate Owner |
 |---|---|---|---|---|
-| **Phase 0** | Project Initiation | Root, `.cursor/rules/`, `docs/00-project-management/` | **Complete (Pending PR Review)** | Engineering Lead |
+| **Phase 0** | Project Initiation | Root, `.cursor/rules/`, `docs/00-project-management/` | **Approved & Merged** | Engineering Lead (Merged 2026-12-19) |
 | **Phase 1** | Existing System Analysis | `docs/01-existing-system-analysis/` | **Closed via `ADR-002` (Greenfield)** | Engineering Lead (Approved 2026-12-19) |
-| **Phase 2** | Product Discovery & Requirements | `docs/02-product-requirements/` | **In Review (Pending Phase 2 Gate Approval)** | Engineering Lead |
-| **Phase 3** | System Architecture Design | `docs/03-system-architecture/` | `Pending Phase Gate` | Engineering Lead |
+| **Phase 2** | Product Discovery & Requirements | `docs/02-product-requirements/` | **Approved & Merged** | Engineering Lead (Merged 2026-12-19) |
+| **Phase 3** | System Architecture Design | `docs/03-system-architecture/` | **In Review (Pending Phase 3 Gate Approval)** | Engineering Lead |
 | **Phase 4** | Database Design | `docs/04-database-design/` | `Pending Phase Gate` | Engineering Lead |
 | **Phase 5** | API & Integration Design | `docs/05-api-design/` | `Pending Phase Gate` | Engineering Lead |
 | **Phase 6** | UI/UX Design & Wireframes | `docs/06-ui-ux/` | `Pending Phase Gate` | Engineering Lead |
@@ -62,14 +62,17 @@ Portfolio Builder follows a structured 15-phase lifecycle (`Phase 0` through `Ph
 - **Review Gate Criteria:** Engineering Lead approves PRD, role matrix, MVP feature set, and Phase-2-targeted `OQ-*` decisions before Phase 3 begins.
 
 ### Phase 3: System Architecture Design
-- **Purpose:** Select and record the concrete technology stack via ADRs, define the modular monolith runtime topology, specify module boundaries and contracts, and design multi-mode domain routing, template rendering, media storage, background jobs, and provider-agnostic AI orchestration.
+- **Purpose:** Select and record the concrete technology stack via ADRs, define the modular monolith runtime topology, specify module boundaries and contracts, and design multi-mode domain routing, template rendering, media storage, background jobs, dual-billing webhooks, and provider-agnostic AI orchestration.
 - **Expected Outputs (`docs/03-system-architecture/`):**
-  - Technology Stack Decision ADRs (frontend, backend, database, cache/queue, hosting/CDN, AI provider adapter)
-  - Modular Monolith Component & Dependency Specification
-  - Multi-Mode Publishing, Routing & Custom Domain TLS Architecture
-  - AI Service Abstraction, Safety & Metering Architecture
-  - Security, Authentication & Observability Architecture
-- **Review Gate Criteria:** Engineering Lead approves concrete stack and architecture specs (`OQ-TECH-*` resolved).
+  - [`README.md`](../03-system-architecture/README.md) - Phase 3 deliverable index, stack confirmation summary, and gate checklist
+  - [`01-Architecture-Decision-Log.md`](01-Architecture-Decision-Log.md) (`ADR-007`..`ADR-011`) - Confirmed stack ADRs (`Next.js` + `Python FastAPI`, `PostgreSQL` + `SQLAlchemy 2.0` + `Alembic` + `Redis` + `ARQ`, `AWS` native + custom-domain TLS, `OpenAI` + `Anthropic`, `Razorpay` + `Stripe`)
+  - [`01-System-Context-and-Container-Architecture.md`](../03-system-architecture/01-System-Context-and-Container-Architecture.md) - C4 Context/Container/Component models, OpenAPI boundary, and sequence flows
+  - [`02-Modular-Monolith-Internal-Architecture.md`](../03-system-architecture/02-Modular-Monolith-Internal-Architecture.md) - All 16 Python FastAPI domain modules, dependency DAG, Unit-of-Work rules, and Phase 8 folder blueprint
+  - [`03-Auth-RBAC-and-Workspace-Isolation-Architecture.md`](../03-system-architecture/03-Auth-RBAC-and-Workspace-Isolation-Architecture.md) - Session lifecycle, CSRF, principal propagation, and 4-layer `Workspace` isolation
+  - [`04-Publishing-Routing-and-Custom-Domain-TLS.md`](../03-system-architecture/04-Publishing-Routing-and-Custom-Domain-TLS.md) - 3-mode routing, two-tier AWS custom-domain TLS addressing `ACM` quotas, DNS challenge lifecycle, and edge caching
+  - [`05-AI-Gateway-and-Dual-Billing-Architecture.md`](../03-system-architecture/05-AI-Gateway-and-Dual-Billing-Architecture.md) - Provider-agnostic AI gateway (`OpenAI` + `Anthropic`), anti-fabrication pipeline, and dual-billing webhooks (`Razorpay` + `Stripe`) + `EntitlementServicePort`
+  - [`06-AWS-Cloud-Security-and-Observability.md`](../03-system-architecture/06-AWS-Cloud-Security-and-Observability.md) - AWS Multi-AZ VPC, ECS Fargate, OIDC CI/CD, Secrets Manager/KMS, DR/PITR, and OpenTelemetry observability
+- **Review Gate Criteria:** Engineering Lead approves Phase 3 architecture suite and `ADR-007`..`ADR-011` (`OQ-TECH-01..04`, `OQ-AI-01`, `OQ-BILL-03` resolved) before Phase 4 physical schema design begins.
 
 ### Phase 4: Database Design
 - **Purpose:** Translate approved product and architecture specifications into normalized logical and physical database schemas enforcing workspace isolation, canonical profile separation, template/portfolio/resume versioning, and auditability.
