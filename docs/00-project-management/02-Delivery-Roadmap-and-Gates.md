@@ -18,7 +18,7 @@ Portfolio Builder follows a structured 15-phase lifecycle (`Phase 0` through `Ph
 | **Phase 4** | Database Design | `docs/04-database-design/` | **Approved & Merged** | Engineering Lead (Merged 2026-12-19) |
 | **Phase 5** | API & Integration Design | `docs/05-api-design/` | **In Review (Pending Phase 5 Gate Approval)** | Engineering Lead |
 | **Phase 6** | UI/UX Design & Wireframes | `docs/06-ui-ux/` | **In Review (Pending Phase 6 Gate Approval)** | Engineering Lead |
-| **Phase 7** | Development Planning & Backlog | `docs/07-development-planning/` | `Pending Phase Gate` | Engineering Lead |
+| **Phase 7** | Development Planning & Backlog | `docs/07-development-planning/` | **In Review (Pending Phase 7 Gate Approval)** | Engineering Lead |
 | **Phase 8** | Engineering Foundation & Setup | `docs/08-development-setup/` | `Pending Phase Gate` | Engineering Lead |
 | **Phase 9** | Feature Implementation | `docs/09-implementation/` | `Pending Phase Gate` | Engineering Lead |
 | **Phase 10** | QA, Security & Isolation Testing | `docs/10-testing/` | `Pending Phase Gate` | Engineering Lead |
@@ -112,12 +112,16 @@ Portfolio Builder follows a structured 15-phase lifecycle (`Phase 0` through `Ph
 - **Review Gate Criteria:** Engineering Lead approves UX flows, component states, template token slots, and screen-to-endpoint traceability before Phase 7 backlog planning.
 
 ### Phase 7: Development Planning & Sequenced Backlog
-- **Purpose:** Break approved Phase 2-6 designs into small, dependency-ordered vertical slices, epics, stories, and automated verification tasks.
+- **Purpose:** Break approved Phase 2-6 designs into small, dependency-ordered vertical slices, epics, stories, and automated verification tasks. This is the last planning gate before Phase 8 scaffolds application code.
 - **Expected Outputs (`docs/07-development-planning/`):**
-  - Sequenced Epic & Story Backlog with Traceability Links
-  - Module Delivery Milestones & Dependency Graph
-  - Test & Security Verification Matrix per Milestone
-- **Review Gate Criteria:** Engineering Lead approves implementation sequence prior to code scaffolding.
+  - [`README.md`](../07-development-planning/README.md) - Phase 7 deliverable index and gate checklist
+  - [`01-Implementation-Roadmap-and-Milestones.md`](../07-development-planning/01-Implementation-Roadmap-and-Milestones.md) - Milestones `M0`..`M11` across 16 modules, `Next.js`, and `ARQ` (`DOC-P7-01`)
+  - [`02-Monorepo-and-Package-Layout.md`](../07-development-planning/02-Monorepo-and-Package-Layout.md) - FastAPI and Next.js layout plus local PostgreSQL and Redis Compose (`DOC-P7-02`)
+  - [`03-Epics-and-User-Stories-Backlog.md`](../07-development-planning/03-Epics-and-User-Stories-Backlog.md) - Stories, acceptance criteria, and Definition of Done hooks (`DOC-P7-03`)
+  - [`04-Test-Strategy-and-Verification-Plan.md`](../07-development-planning/04-Test-Strategy-and-Verification-Plan.md) - Per-PR suites versus Phase 10 ownership (`DOC-P7-04`)
+  - [`05-Engineering-Workflow-and-Phase-8-Checklist.md`](../07-development-planning/05-Engineering-Workflow-and-Phase-8-Checklist.md) - Branch, CI, expand/contract, and the Phase 8 checklist (`DOC-P7-05`)
+  - [`06-Traceability-Matrix.md`](../07-development-planning/06-Traceability-Matrix.md) - Links to Phase 2-6 docs, ADRs, and still-`Open` `OQ-*` items (`DOC-P7-06`)
+- **Review Gate Criteria:** Engineering Lead approves the implementation sequence, package layout, and Phase 8 checklist before any scaffolding in `src/`, `tests/`, `infrastructure/`, or `scripts/`. Phase 5 and Phase 6 gates remain prerequisites for Phase 8.
 
 ### Phase 8: Engineering Foundation & Development Setup
 - **Purpose:** Scaffold the approved technology stack in `src/`, `tests/`, `infrastructure/`, and `scripts/`, establish local development environments, linting/formatting, static analysis, database migration tooling, test runners, and CI pipelines.
