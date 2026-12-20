@@ -37,3 +37,8 @@ test("portfolio studio routes require a session", async ({ page }) => {
   await page.goto("/workspaces/00000000-0000-7000-8000-000000000001/portfolios");
   await expect(page).toHaveURL(/\/login\?return=/);
 });
+
+test("resume studio routes require a session", async ({ page }) => {
+  await page.goto("/workspaces/00000000-0000-7000-8000-000000000001/resumes");
+  await expect(page).toHaveURL(/\/login\?return=/);
+});

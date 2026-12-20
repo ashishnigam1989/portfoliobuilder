@@ -1965,6 +1965,283 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/workspaces/{workspace_id}/resumes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Resumes */
+        get: operations["resume_list"];
+        put?: never;
+        /** Create Resume */
+        post: operations["resume_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/resumes/{resume_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Resume */
+        get: operations["resume_get"];
+        put?: never;
+        post?: never;
+        /** Delete Resume */
+        delete: operations["resume_delete"];
+        options?: never;
+        head?: never;
+        /** Update Resume */
+        patch: operations["resume_update"];
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/resumes/{resume_id}/copy-overrides": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Overrides */
+        get: operations["resume_list_overrides"];
+        /** Upsert Override */
+        put: operations["resume_upsert_override"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/resumes/{resume_id}/copy-overrides/{override_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Override */
+        delete: operations["resume_delete_override"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/resumes/{resume_id}/copy-overrides/{override_id}/promote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Promote Override */
+        post: operations["resume_promote_override_to_profile"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/resumes/{resume_id}/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Preview Resume */
+        get: operations["resume_preview_draft"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/resumes/{resume_id}/sections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Put Sections */
+        put: operations["resume_put_sections"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/resumes/{resume_id}/sections/{section_config_id}/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Put Items */
+        put: operations["resume_put_section_items"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/resumes/{resume_id}/switch-layout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Switch Layout */
+        post: operations["resume_switch_layout"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/resumes/{resume_id}/versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Versions */
+        get: operations["resume_list_versions"];
+        put?: never;
+        /** Create Version */
+        post: operations["resume_create_version"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/resumes/{resume_id}/versions/{version_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Version */
+        get: operations["resume_get_version"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/resumes/{resume_id}/versions/{version_id}/exports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Request Export */
+        post: operations["resume_request_export"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/resumes/{resume_id}/versions/{version_id}/exports/{export_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Export Status */
+        get: operations["resume_get_export_status"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/resumes/{resume_id}/versions/{version_id}/exports/{export_id}/content": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Signed Export */
+        get: operations["resume_read_signed_export"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/resumes/{resume_id}/versions/{version_id}/exports/{export_id}/download": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download Export */
+        get: operations["resume_download_export"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/resumes/{resume_id}/versions/{version_id}/restore-to-draft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Restore Version */
+        post: operations["resume_restore_version_to_draft"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/workspaces/{workspace_id}/review-comments": {
         parameters: {
             query?: never;
@@ -2178,40 +2455,6 @@ export interface components {
             /** New Password */
             new_password: string;
         };
-        /** CopyOverrideBody */
-        CopyOverrideBody: {
-            /** Field Key */
-            field_key: string;
-            override_payload: components["schemas"]["CopyPayload"];
-            /** Target Entity Id */
-            target_entity_id?: string | null;
-            /** Target Entity Type */
-            target_entity_type: string;
-        };
-        /** CopyPayload */
-        CopyPayload: {
-            /** Canonical Source Sha256 */
-            canonical_source_sha256: string;
-            /** Highlight Texts */
-            highlight_texts?: string[] | null;
-            /** Plain Text */
-            plain_text?: string | null;
-            /** Rich Text Ast */
-            rich_text_ast?: {
-                [key: string]: unknown;
-            } | null;
-            /**
-             * Schema Version
-             * @default 1
-             * @constant
-             */
-            schema_version: 1;
-            /**
-             * Value Kind
-             * @enum {string}
-             */
-            value_kind: "PLAIN_TEXT" | "RICH_TEXT_AST" | "HIGHLIGHT_LIST";
-        };
         /** CustomItemCreate */
         CustomItemCreate: {
             /** Body Ast */
@@ -2377,6 +2620,41 @@ export interface components {
             /** Version */
             version?: number | null;
         };
+        /** ExportCreate */
+        ExportCreate: {
+            /**
+             * Export Format
+             * @enum {string}
+             */
+            export_format: "PDF" | "DOCX";
+        };
+        /** FormattingTokens */
+        FormattingTokens: {
+            /**
+             * Font Scale
+             * @default MEDIUM
+             * @enum {string}
+             */
+            font_scale: "SMALL" | "MEDIUM" | "LARGE";
+            /**
+             * Margin Preset
+             * @default NORMAL
+             * @enum {string}
+             */
+            margin_preset: "COMPACT" | "NORMAL" | "GENEROUS";
+            /**
+             * Page Size
+             * @default A4
+             * @enum {string}
+             */
+            page_size: "A4" | "LETTER";
+            /**
+             * Schema Version
+             * @default 1
+             * @constant
+             */
+            schema_version: 1;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -2450,36 +2728,6 @@ export interface components {
             invitee_email: string;
             /** Role */
             role: string;
-        };
-        /** ItemWrite */
-        ItemWrite: {
-            /**
-             * Is Featured
-             * @default false
-             */
-            is_featured: boolean;
-            /**
-             * Is Visible
-             * @default true
-             */
-            is_visible: boolean;
-            /**
-             * Sort Order
-             * @default 0
-             */
-            sort_order: number;
-            /**
-             * Source Entity Id
-             * Format: uuid
-             */
-            source_entity_id: string;
-            /** Source Entity Type */
-            source_entity_type: string;
-        };
-        /** ItemsBody */
-        ItemsBody: {
-            /** Items */
-            items: components["schemas"]["ItemWrite"][];
         };
         /** LivenessResponse */
         LivenessResponse: {
@@ -2734,33 +2982,33 @@ export interface components {
             /** Ordered Ids */
             ordered_ids: string[];
         };
+        /** ResumeCreate */
+        ResumeCreate: {
+            /** Target Role Title */
+            target_role_title: string;
+            /** Template Version Id */
+            template_version_id?: string | null;
+            /** Title */
+            title?: string | null;
+        };
+        /** ResumePatch */
+        ResumePatch: {
+            formatting_tokens?: components["schemas"]["FormattingTokens"] | null;
+            /** Target Company Or Domain */
+            target_company_or_domain?: string | null;
+            /** Target Job Description Text */
+            target_job_description_text?: string | null;
+            /** Target Role Title */
+            target_role_title?: string | null;
+            /** Title */
+            title?: string | null;
+            /** Version */
+            version?: number | null;
+        };
         /** RollbackBody */
         RollbackBody: {
             /** Source Version Number */
             source_version_number: number;
-            /** Version */
-            version?: number | null;
-        };
-        /** SectionWrite */
-        SectionWrite: {
-            /** Display Title Override */
-            display_title_override?: string | null;
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /** Is Visible */
-            is_visible: boolean;
-            /** Layout Variant */
-            layout_variant?: string | null;
-            /** Sort Order */
-            sort_order: number;
-        };
-        /** SectionsBody */
-        SectionsBody: {
-            /** Sections */
-            sections: components["schemas"]["SectionWrite"][];
             /** Version */
             version?: number | null;
         };
@@ -2928,6 +3176,16 @@ export interface components {
             /** Password */
             password?: string | null;
         };
+        /** SwitchLayoutBody */
+        SwitchLayoutBody: {
+            /**
+             * Target Template Id
+             * Format: uuid
+             */
+            target_template_id: string;
+            /** Version */
+            version?: number | null;
+        };
         /** SwitchTemplateBody */
         SwitchTemplateBody: {
             /**
@@ -3081,6 +3339,13 @@ export interface components {
             /** Error Type */
             type: string;
         };
+        /** VersionCreate */
+        VersionCreate: {
+            /** Auto Enqueue Export Formats */
+            auto_enqueue_export_formats?: ("PDF" | "DOCX")[];
+            /** Version Label */
+            version_label: string;
+        };
         /** WorkspaceBrief */
         WorkspaceBrief: {
             /** Display Name */
@@ -3106,6 +3371,173 @@ export interface components {
              * @default 1
              */
             schema_version: number;
+        };
+        /** CopyOverrideBody */
+        app__modules__portfolio__api__schemas__CopyOverrideBody: {
+            /** Field Key */
+            field_key: string;
+            override_payload: components["schemas"]["app__modules__portfolio__api__schemas__CopyPayload"];
+            /** Target Entity Id */
+            target_entity_id?: string | null;
+            /** Target Entity Type */
+            target_entity_type: string;
+        };
+        /** CopyPayload */
+        app__modules__portfolio__api__schemas__CopyPayload: {
+            /** Canonical Source Sha256 */
+            canonical_source_sha256: string;
+            /** Highlight Texts */
+            highlight_texts?: string[] | null;
+            /** Plain Text */
+            plain_text?: string | null;
+            /** Rich Text Ast */
+            rich_text_ast?: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Schema Version
+             * @default 1
+             * @constant
+             */
+            schema_version: 1;
+            /**
+             * Value Kind
+             * @enum {string}
+             */
+            value_kind: "PLAIN_TEXT" | "RICH_TEXT_AST" | "HIGHLIGHT_LIST";
+        };
+        /** ItemWrite */
+        app__modules__portfolio__api__schemas__ItemWrite: {
+            /**
+             * Is Featured
+             * @default false
+             */
+            is_featured: boolean;
+            /**
+             * Is Visible
+             * @default true
+             */
+            is_visible: boolean;
+            /**
+             * Sort Order
+             * @default 0
+             */
+            sort_order: number;
+            /**
+             * Source Entity Id
+             * Format: uuid
+             */
+            source_entity_id: string;
+            /** Source Entity Type */
+            source_entity_type: string;
+        };
+        /** ItemsBody */
+        app__modules__portfolio__api__schemas__ItemsBody: {
+            /** Items */
+            items: components["schemas"]["app__modules__portfolio__api__schemas__ItemWrite"][];
+        };
+        /** SectionWrite */
+        app__modules__portfolio__api__schemas__SectionWrite: {
+            /** Display Title Override */
+            display_title_override?: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Is Visible */
+            is_visible: boolean;
+            /** Layout Variant */
+            layout_variant?: string | null;
+            /** Sort Order */
+            sort_order: number;
+        };
+        /** SectionsBody */
+        app__modules__portfolio__api__schemas__SectionsBody: {
+            /** Sections */
+            sections: components["schemas"]["app__modules__portfolio__api__schemas__SectionWrite"][];
+            /** Version */
+            version?: number | null;
+        };
+        /** CopyOverrideBody */
+        app__modules__resume__api__schemas__CopyOverrideBody: {
+            /** Field Key */
+            field_key: string;
+            override_payload: components["schemas"]["app__modules__resume__api__schemas__CopyPayload"];
+            /** Target Entity Id */
+            target_entity_id?: string | null;
+            /** Target Entity Type */
+            target_entity_type: string;
+        };
+        /** CopyPayload */
+        app__modules__resume__api__schemas__CopyPayload: {
+            /** Canonical Source Sha256 */
+            canonical_source_sha256: string;
+            /** Plain Text */
+            plain_text?: string | null;
+            /** Rich Text Ast */
+            rich_text_ast?: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Schema Version
+             * @default 1
+             * @constant
+             */
+            schema_version: 1;
+            /**
+             * Value Kind
+             * @enum {string}
+             */
+            value_kind: "PLAIN_TEXT" | "RICH_TEXT_AST";
+        };
+        /** ItemWrite */
+        app__modules__resume__api__schemas__ItemWrite: {
+            /**
+             * Is Visible
+             * @default true
+             */
+            is_visible: boolean;
+            /** Selected Highlight Ids */
+            selected_highlight_ids?: string[];
+            /**
+             * Sort Order
+             * @default 0
+             */
+            sort_order: number;
+            /**
+             * Source Entity Id
+             * Format: uuid
+             */
+            source_entity_id: string;
+            /** Source Entity Type */
+            source_entity_type: string;
+        };
+        /** ItemsBody */
+        app__modules__resume__api__schemas__ItemsBody: {
+            /** Items */
+            items: components["schemas"]["app__modules__resume__api__schemas__ItemWrite"][];
+        };
+        /** SectionWrite */
+        app__modules__resume__api__schemas__SectionWrite: {
+            /** Display Heading Override */
+            display_heading_override?: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Is Visible */
+            is_visible: boolean;
+            /** Sort Order */
+            sort_order: number;
+        };
+        /** SectionsBody */
+        app__modules__resume__api__schemas__SectionsBody: {
+            /** Sections */
+            sections: components["schemas"]["app__modules__resume__api__schemas__SectionWrite"][];
+            /** Version */
+            version?: number | null;
         };
     };
     responses: never;
@@ -4890,7 +5322,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["CopyOverrideBody"];
+                "application/json": components["schemas"]["app__modules__portfolio__api__schemas__CopyOverrideBody"];
             };
         };
         responses: {
@@ -5169,7 +5601,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["SectionsBody"];
+                "application/json": components["schemas"]["app__modules__portfolio__api__schemas__SectionsBody"];
             };
         };
         responses: {
@@ -5208,7 +5640,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ItemsBody"];
+                "application/json": components["schemas"]["app__modules__portfolio__api__schemas__ItemsBody"];
             };
         };
         responses: {
@@ -8222,6 +8654,749 @@ export interface operations {
                 };
                 content: {
                     "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    resume_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    resume_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResumeCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    resume_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+                resume_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    resume_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+                resume_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    resume_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+                resume_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResumePatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    resume_list_overrides: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+                resume_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    resume_upsert_override: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+                resume_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["app__modules__resume__api__schemas__CopyOverrideBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    resume_delete_override: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+                resume_id: string;
+                override_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    resume_promote_override_to_profile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+                resume_id: string;
+                override_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    resume_preview_draft: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+                resume_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    resume_put_sections: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+                resume_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["app__modules__resume__api__schemas__SectionsBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    resume_put_section_items: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+                resume_id: string;
+                section_config_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["app__modules__resume__api__schemas__ItemsBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    resume_switch_layout: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+                resume_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SwitchLayoutBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    resume_list_versions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+                resume_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    resume_create_version: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+                resume_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    resume_get_version: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+                resume_id: string;
+                version_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    resume_request_export: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+                resume_id: string;
+                version_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExportCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    resume_get_export_status: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+                resume_id: string;
+                version_id: string;
+                export_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    resume_read_signed_export: {
+        parameters: {
+            query: {
+                exp: number;
+                sig: string;
+            };
+            header?: never;
+            path: {
+                workspace_id: string;
+                resume_id: string;
+                version_id: string;
+                export_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    resume_download_export: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+                resume_id: string;
+                version_id: string;
+                export_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    resume_restore_version_to_draft: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+                resume_id: string;
+                version_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
             /** @description Validation Error */

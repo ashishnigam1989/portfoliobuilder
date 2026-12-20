@@ -10,6 +10,7 @@ from app.modules.organization.infrastructure import orm as organization_orm
 from app.modules.portfolio.infrastructure import orm as portfolio_orm
 from app.modules.profile.infrastructure import orm as profile_orm
 from app.modules.publishing.infrastructure import orm as publishing_orm
+from app.modules.resume.infrastructure import orm as resume_orm
 from app.modules.templates.infrastructure import orm as templates_orm
 from app.modules.workspace.infrastructure import orm as workspace_orm
 
@@ -24,6 +25,7 @@ __all__ = [
     "portfolio_orm",
     "profile_orm",
     "publishing_orm",
+    "resume_orm",
     "templates_orm",
     "workspace_orm",
 ]

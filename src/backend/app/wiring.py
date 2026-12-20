@@ -28,6 +28,7 @@ from app.modules.profile.application.commands import ProfileService
 from app.modules.profile.application.service import ProfileShellService
 from app.modules.profile.domain.documents import NarrativeRejected
 from app.modules.publishing.application.service import PublishingService
+from app.modules.resume.application.service import ResumeService
 from app.modules.templates.application.service import TemplateCatalogService
 from app.modules.templates.application.tokens import (
     ThemeRejected,
@@ -42,10 +43,13 @@ class ArqEnqueuer(JobEnqueuer):
         self._redis_queue_url = redis_queue_url
         self._pool: object | None = None
 
-    async def enqueue(self, name: str, *args: str) -> None:
+    async def enqueue(self, name: str, *args: str, job_id: str | None = None) -> None:
         if self._pool is None:
             self._pool = await create_pool(RedisSettings.from_dsn(self._redis_queue_url))
-        await self._pool.enqueue_job(name, *args)  # type: ignore[attr-defined]
+        if job_id is None:
+            await self._pool.enqueue_job(name, *args)  # type: ignore[attr-defined]
+            return
+        await self._pool.enqueue_job(name, *args, _job_id=job_id)  # type: ignore[attr-defined]
 
 
 class PersonalWorkspaceProvisioner:
@@ -166,6 +170,7 @@ class Runtime:
     templates: TemplateCatalogService
     portfolio: PortfolioService
     publishing: PublishingService
+    resume: ResumeService
     cms: CmsService
 
 
@@ -206,6 +211,16 @@ def build_runtime(settings: Settings, engine: AsyncEngine, redis_cache: Redis) -
         sanitize_narrative,
         ThemeTokenAdapter(),
     )
+    resume = ResumeService(
+        session_factory,
+        settings,
+        workspaces,
+        billing,
+        profile,
+        audit,
+        role_allows,
+        queue,
+    )
     publishing = PublishingService(
         session_factory,
         settings,
@@ -219,7 +234,9 @@ def build_runtime(settings: Settings, engine: AsyncEngine, redis_cache: Redis) -
         queue,
         redis_cache,
     )
-    cms = CmsService(session_factory, WorkspaceHeaderAdapter(workspaces), profile, portfolio)
+    cms = CmsService(
+        session_factory, WorkspaceHeaderAdapter(workspaces), profile, portfolio, resume
+    )
     identity = IdentityService(
         session_factory,
         settings,
@@ -242,5 +259,6 @@ def build_runtime(settings: Settings, engine: AsyncEngine, redis_cache: Redis) -
         templates=templates,
         portfolio=portfolio,
         publishing=publishing,
+        resume=resume,
         cms=cms,
     )

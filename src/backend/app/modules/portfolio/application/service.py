@@ -142,7 +142,7 @@ class PortfolioService:
                     422,
                     "VALIDATION_ERROR",
                     "Validation failed",
-                    "Choose a portfolio template. Resume layouts are a later milestone.",
+                    "Choose a portfolio template.",
                 )
             sources = await self._profiles.slot_items(session, workspace_id)
             profile = _dict(sources["profile"])

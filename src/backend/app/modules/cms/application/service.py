@@ -15,7 +15,7 @@ from app.core.rls import apply_tenant
 from app.modules.ai.application.summary import empty_ai_activity
 from app.modules.portfolio.application.service import PortfolioService
 from app.modules.profile.application.commands import ProfileService
-from app.modules.resume.application.summary import empty_resume_summary
+from app.modules.resume.application.service import ResumeService
 
 
 class WorkspaceHeader(Protocol):
@@ -29,21 +29,24 @@ class CmsService:
         workspaces: WorkspaceHeader,
         profiles: ProfileService,
         portfolios: PortfolioService,
+        resumes: ResumeService,
     ) -> None:
         self._session_factory = session_factory
         self._workspaces = workspaces
         self._profiles = profiles
         self._portfolios = portfolios
+        self._resumes = resumes
 
     async def dashboard(self, user_id: UUID, workspace_id: UUID) -> dict[str, object]:
         workspace = await self._workspaces.header(user_id, workspace_id)
         profile = await self._profiles.dashboard_summary(user_id, workspace_id)
         portfolios = await self._portfolios.summarize(user_id, workspace_id)
+        resumes = await self._resumes.summarize(user_id, workspace_id)
         return {
             "workspace": workspace,
             "profile_summary": profile,
             "portfolios_summary": portfolios,
-            "resumes_summary": empty_resume_summary(),
+            "resumes_summary": resumes,
             "ai_activity_summary": empty_ai_activity(),
             "open_review_comments_count": await self._open_comments(user_id, workspace_id),
         }

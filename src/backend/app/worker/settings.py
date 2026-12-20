@@ -20,6 +20,7 @@ from app.worker.tasks import (
     parse_staged_resume_import,
     purge_deleted_media,
     purge_expired_auth_material,
+    render_resume_export_pdf,
     validate_and_finalize_media,
 )
 
@@ -55,6 +56,7 @@ class WorkerSettings:
         purge_deleted_media,
         parse_staged_resume_import,
         invalidate_edge_caches,
+        render_resume_export_pdf,
     ]
     cron_jobs: ClassVar[list[object]] = [
         cron(purge_expired_auth_material, hour=3, minute=15),

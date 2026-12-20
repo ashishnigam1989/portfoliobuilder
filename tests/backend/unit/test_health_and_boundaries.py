@@ -117,6 +117,8 @@ def test_worker_registers_m2_jobs_and_leaves_later_jobs_deferred() -> None:
     assert "purge_deleted_media" in registered
     assert "parse_staged_resume_import" in registered
     assert "invalidate_edge_caches" in registered
+    assert "render_resume_export_pdf" in registered
+    assert "render_resume_export_pdf" not in DEFERRED_JOBS
     assert len(WorkerSettings.cron_jobs) == 3
     assert "process_billing_webhook" in DEFERRED_JOBS
     assert "cron_rollup_analytics" in DEFERRED_CRONS
