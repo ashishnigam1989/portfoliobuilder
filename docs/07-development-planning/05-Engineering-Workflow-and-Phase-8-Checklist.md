@@ -120,48 +120,48 @@ Phase 8 executes this list. Phase 7 does not. Checking a box here in Phase 7 wou
 
 ### 5.1 Repository skeleton
 
-- [ ] Create the tree in `DOC-P7-02` Sec. 3, including all 16 module packages with the four layers.
-- [ ] Add `pyproject.toml` and `uv.lock` for Python `3.12`, FastAPI, Pydantic v2, SQLAlchemy 2.0, asyncpg, Alembic, ARQ, Ruff, Mypy, import-linter, and Pytest.
-- [ ] Add `package.json` and `package-lock.json` for Next.js (semver recorded in `docs/08-development-setup/`), TypeScript strict, ESLint, and `openapi-typescript`.
-- [ ] Confirm the frontend denylist is clear.
-- [ ] Add `import-linter` contracts that match `DOC-P3-02` Sec. 3.
-- [ ] Leave `infrastructure/aws/` empty.
+- [x] Create the tree in `DOC-P7-02` Sec. 3, including all 16 module packages with the four layers.
+- [x] Add `pyproject.toml` and `uv.lock` for Python `3.12`, FastAPI, Pydantic v2, SQLAlchemy 2.0, asyncpg, Alembic, ARQ, Ruff, Mypy, import-linter, and Pytest.
+- [x] Add `package.json` and `package-lock.json` for Next.js (semver recorded in `docs/08-development-setup/`), TypeScript strict, ESLint, and `openapi-typescript`.
+- [x] Confirm the frontend denylist is clear.
+- [x] Add `import-linter` contracts that match `DOC-P3-02` Sec. 3.
+- [x] Leave `infrastructure/aws/` empty.
 
 ### 5.2 Local data plane
 
-- [ ] Add `infrastructure/docker/docker-compose.yml` with `postgres:16` and `redis:7` as specified in `DOC-P7-02` Sec. 6.
-- [ ] Create roles `pb_migrator`, `pb_app_rw`, and `pb_support_ro`.
-- [ ] Add `.env.example` with empty secrets and document the bootstrap commands in `docs/08-development-setup/01-Local-Development-Setup.md`.
-- [ ] Confirm `docker compose down -v` plus the bootstrap commands yields a ready database.
+- [x] Add `infrastructure/docker/docker-compose.yml` with `postgres:16` and `redis:7` as specified in `DOC-P7-02` Sec. 6.
+- [x] Create roles `pb_migrator`, `pb_app_rw`, and `pb_support_ro`.
+- [x] Add `.env.example` with empty secrets and document the bootstrap commands in `docs/08-development-setup/01-Local-Development-Setup.md`.
+- [x] Confirm `docker compose down -v` plus the bootstrap commands yields a ready database.
 
 ### 5.3 Backend boot
 
-- [ ] App factory mounts only `/health/live` and `/health/ready`.
-- [ ] Alembic `env.py` sets the advisory lock, `lock_timeout = 5s`, and `statement_timeout = 60s`.
-- [ ] The only revision is an empty baseline. Product tables wait for `M1`.
-- [ ] `arq` boots and runs a no-op task.
-- [ ] `EmailDeliveryPort` log adapter and OpenTelemetry plus redacted JSON logging exist. No SES account and no third-party APM.
+- [x] App factory mounts only `/health/live` and `/health/ready`.
+- [x] Alembic `env.py` sets the advisory lock, `lock_timeout = 5s`, and `statement_timeout = 60s`.
+- [x] The only revision is an empty baseline. Product tables wait for `M1`.
+- [x] `arq` boots and runs a no-op task.
+- [x] `EmailDeliveryPort` log adapter and OpenTelemetry plus redacted JSON logging exist. No SES account and no third-party APM.
 
 ### 5.4 Frontend boot
 
-- [ ] Route groups `(marketing)`, `(auth)`, `(studio)`, `(org)`, `(admin)`, and `(public)` exist with placeholder pages.
-- [ ] `proxy.ts` classifies hosts and is unit-tested.
-- [ ] `scripts/export-openapi.sh` writes `openapi.json` and `schema.d.ts` from the health-only API.
-- [ ] Public client helper strips `Cookie` and `Authorization`.
-- [ ] No component library package is installed (`OQ-UX-02`).
+- [x] Route groups `(marketing)`, `(auth)`, `(studio)`, `(org)`, `(admin)`, and `(public)` exist with placeholder pages.
+- [x] `proxy.ts` classifies hosts and is unit-tested.
+- [x] `scripts/export-openapi.sh` writes `openapi.json` and `schema.d.ts` from the health-only API.
+- [x] Public client helper strips `Cookie` and `Authorization`.
+- [x] No component library package is installed (`OQ-UX-02`).
 
 ### 5.5 CI and images
 
-- [ ] Pull-request workflow runs every job in Sec. 3.1 and Sec. 3.2.
-- [ ] `Dockerfile.api` and `Dockerfile.web` build. The web image has no database or provider secrets in its build args.
-- [ ] No deploy workflow, no ECR push, no Terraform apply.
+- [x] Pull-request workflow runs every job in Sec. 3.1 and Sec. 3.2.
+- [x] `Dockerfile.api` and `Dockerfile.web` build. The web image has no database or provider secrets in its build args.
+- [x] No deploy workflow, no ECR push, no Terraform apply.
 
 ### 5.6 Phase 8 exit
 
-- [ ] A reviewer follows `docs/08-development-setup/01-Local-Development-Setup.md` from a clean checkout and reaches a green `/health/ready`.
-- [ ] CI on the Phase 8 PR is green.
-- [ ] `src/` contains no product endpoint beyond health, no LLM call, and no payment call.
-- [ ] Open-question register statuses are unchanged.
+- [x] A reviewer follows `docs/08-development-setup/01-Local-Development-Setup.md` from a clean checkout and reaches a green `/health/ready`.
+- [x] CI on the Phase 8 PR is green.
+- [x] `src/` contains no product endpoint beyond health, no LLM call, and no payment call.
+- [x] Open-question register statuses are unchanged.
 
 Phase 8 writes the three documents already named in `docs/08-development-setup/README.md` (`01` local setup, `02` tooling and module layout, `03` CI gates) and points them at this checklist rather than inventing a second layout.
 

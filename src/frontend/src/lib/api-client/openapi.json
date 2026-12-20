@@ -1,0 +1,167 @@
+{
+  "components": {
+    "schemas": {
+      "LivenessResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "const": "alive",
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "LivenessResponse",
+        "type": "object"
+      },
+      "ReadinessChecks": {
+        "additionalProperties": false,
+        "properties": {
+          "postgres": {
+            "enum": [
+              "ok",
+              "error"
+            ],
+            "title": "Postgres",
+            "type": "string"
+          },
+          "redis_cache": {
+            "enum": [
+              "ok",
+              "error"
+            ],
+            "title": "Redis Cache",
+            "type": "string"
+          },
+          "redis_queue": {
+            "enum": [
+              "ok",
+              "error"
+            ],
+            "title": "Redis Queue",
+            "type": "string"
+          }
+        },
+        "required": [
+          "postgres",
+          "redis_cache",
+          "redis_queue"
+        ],
+        "title": "ReadinessChecks",
+        "type": "object"
+      },
+      "ReadinessResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "checks": {
+            "$ref": "#/components/schemas/ReadinessChecks"
+          },
+          "status": {
+            "enum": [
+              "ready",
+              "unavailable"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "timestamp": {
+            "title": "Timestamp",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "checks",
+          "timestamp"
+        ],
+        "title": "ReadinessResponse",
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "CsrfTokenHeader": {
+        "description": "Session-bound CSRF header. Not enforced until cookie auth exists.",
+        "in": "header",
+        "name": "X-CSRF-Token",
+        "type": "apiKey"
+      },
+      "SessionCookieAuth": {
+        "description": "Opaque revocable server session cookie. Not issued in M0.",
+        "in": "cookie",
+        "name": "__Host-pb_session",
+        "type": "apiKey"
+      }
+    }
+  },
+  "info": {
+    "summary": "Authoritative HTTP contract for Portfolio Builder. M0 exposes health probes only.",
+    "title": "Portfolio Builder Modular Monolith API",
+    "version": "0.0.0",
+    "x-api-phase": "M0 health only"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/health/live": {
+      "get": {
+        "description": "Process is up. This probe does not touch PostgreSQL or Redis.",
+        "operationId": "health_liveness",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LivenessResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Liveness",
+        "tags": [
+          "health"
+        ]
+      }
+    },
+    "/health/ready": {
+      "get": {
+        "description": "SELECT 1 plus PING on Redis DB 0 (cache) and DB 1 (queue).",
+        "operationId": "health_readiness",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadinessResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadinessResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Readiness",
+        "tags": [
+          "health"
+        ]
+      }
+    }
+  },
+  "servers": [
+    {
+      "description": "Local API. The production host stays parameterized (OQ-PROD-01).",
+      "url": "http://localhost:8000"
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+# Local PostgreSQL 16 and Redis 7. Application processes run on the host.
+name: portfoliobuilder
+
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: portfoliobuilder
+      # Values come from the gitignored .env. Compose interpolation only.
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      PB_MIGRATOR_PASSWORD: ${PB_MIGRATOR_PASSWORD}
+      PB_APP_RW_PASSWORD: ${PB_APP_RW_PASSWORD}
+      PB_SUPPORT_RO_PASSWORD: ${PB_SUPPORT_RO_PASSWORD}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ../../scripts/bootstrap-db.sh:/docker-entrypoint-initdb.d/01-roles.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d portfoliobuilder"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  redis:
+    image: redis:7
+    command: ["redis-server", "--appendonly", "no", "--save", ""]
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "PING"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  postgres_data:

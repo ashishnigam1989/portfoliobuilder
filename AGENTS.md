@@ -1,8 +1,8 @@
 # AGENTS.md - Portfolio Builder Governance and AI Agent Instructions
 
 **Repository:** `ashishnigam1989/portfoliobuilder`  
-**Baseline Status:** Phase 3 (System Architecture Design) | Greenfield Baseline Confirmed (`ADR-002`) | Tech Stack Confirmed (`ADR-007`..`ADR-011`)  
-**Last Updated:** 2026-12-19
+**Baseline Status:** Phase 8 (Engineering Foundation) scaffold in review | Greenfield Baseline Confirmed (`ADR-002`) | Tech Stack Confirmed (`ADR-007`..`ADR-011`)  
+**Last Updated:** 2026-12-20
 
 This file defines mandatory operating instructions for Cursor, AI coding agents, and human contributors working in `ashishnigam1989/portfoliobuilder`. Every task in this repository must comply with these rules.
 

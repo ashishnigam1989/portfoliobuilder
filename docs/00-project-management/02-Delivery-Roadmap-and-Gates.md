@@ -19,7 +19,7 @@ Portfolio Builder follows a structured 15-phase lifecycle (`Phase 0` through `Ph
 | **Phase 5** | API & Integration Design | `docs/05-api-design/` | **In Review (Pending Phase 5 Gate Approval)** | Engineering Lead |
 | **Phase 6** | UI/UX Design & Wireframes | `docs/06-ui-ux/` | **In Review (Pending Phase 6 Gate Approval)** | Engineering Lead |
 | **Phase 7** | Development Planning & Backlog | `docs/07-development-planning/` | **In Review (Pending Phase 7 Gate Approval)** | Engineering Lead |
-| **Phase 8** | Engineering Foundation & Setup | `docs/08-development-setup/` | `Pending Phase Gate` | Engineering Lead |
+| **Phase 8** | Engineering Foundation & Setup | `docs/08-development-setup/` | **In Review (Pending Phase 8 Gate Approval)** | Engineering Lead |
 | **Phase 9** | Feature Implementation | `docs/09-implementation/` | `Pending Phase Gate` | Engineering Lead |
 | **Phase 10** | QA, Security & Isolation Testing | `docs/10-testing/` | `Pending Phase Gate` | Engineering Lead |
 | **Phase 11** | User Acceptance Testing (UAT) | `docs/11-uat/` | `Pending Phase Gate` | Engineering Lead |
