@@ -92,6 +92,55 @@ function normalizeHost(host: string): string {
   return trimmed.replace(/:\d+$/, "");
 }
 
+function fromBase64Url(value: string): string {
+  const padded = value.replaceAll("-", "+").replaceAll("_", "/").padEnd(Math.ceil(value.length / 4) * 4, "=");
+  const binary = atob(padded);
+  const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
+  return new TextDecoder().decode(bytes);
+}
+
+export function decodeSiteKey(siteKey: string): { mode: HostClass; host: string; pathname: string } | null {
+  try {
+    const decoded = fromBase64Url(siteKey);
+    const first = decoded.indexOf(":");
+    const second = decoded.indexOf(":", first + 1);
+    if (first <= 0 || second <= first) {
+      return null;
+    }
+    const mode = decoded.slice(0, first);
+    if (mode !== "PATH" && mode !== "SUBDOMAIN" && mode !== "CUSTOM" && mode !== "APEX_REDIRECT") {
+      return null;
+    }
+    return {
+      mode,
+      host: decoded.slice(first + 1, second),
+      pathname: decoded.slice(second + 1),
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function publicResolveQuery(siteKey: string): {
+  mode: "PATH" | "SUBDOMAIN" | "CUSTOM_DOMAIN";
+  slug?: string;
+  hostname?: string;
+} | null {
+  const decoded = decodeSiteKey(siteKey);
+  if (!decoded) {
+    return null;
+  }
+  if (decoded.mode === "PATH") {
+    const slug = singleSegment(decoded.pathname);
+    return slug ? { mode: "PATH", slug } : null;
+  }
+  if (decoded.mode === "SUBDOMAIN") {
+    const label = decoded.host.split(".")[0];
+    return label ? { mode: "SUBDOMAIN", slug: label } : null;
+  }
+  return { mode: "CUSTOM_DOMAIN", hostname: decoded.host };
+}
+
 function toBase64Url(value: string): string {
   const bytes = new TextEncoder().encode(value);
   let binary = "";

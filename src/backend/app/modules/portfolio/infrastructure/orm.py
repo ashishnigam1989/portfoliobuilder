@@ -58,6 +58,14 @@ class Portfolio(Base):
             ondelete="RESTRICT",
             name="fk_portfolios_profile",
         ),
+        ForeignKeyConstraint(
+            ["workspace_id", "active_published_version_id"],
+            ["published_versions.workspace_id", "published_versions.id"],
+            ondelete="SET NULL (active_published_version_id)",
+            deferrable=True,
+            initially="DEFERRED",
+            name="fk_portfolios_active_published_version",
+        ),
         Index(
             "ix_portfolios_ws_list",
             "workspace_id",

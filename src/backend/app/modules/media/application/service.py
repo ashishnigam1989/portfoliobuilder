@@ -407,6 +407,90 @@ class MediaService:
                 "Media must be a ready private asset for that purpose.",
             )
 
+    async def pin_publish_assets(
+        self,
+        session: AsyncSession,
+        *,
+        workspace_id: UUID,
+        published_version_id: UUID,
+        media_ids: list[UUID],
+    ) -> list[dict[str, object]]:
+        """Copy ready private bytes to the public snapshot prefix and record pins."""
+
+        pinned: list[dict[str, object]] = []
+        seen: set[UUID] = set()
+        for media_id in media_ids:
+            if media_id in seen:
+                continue
+            seen.add(media_id)
+            result = await session.execute(
+                text(
+                    """
+                    SELECT id, status, sha256_hex, private_s3_key, verified_mime_type,
+                           declared_mime_type
+                    FROM media_assets
+                    WHERE workspace_id = :workspace_id AND id = :id
+                    """
+                ),
+                {"workspace_id": workspace_id, "id": media_id},
+            )
+            row = result.mappings().one_or_none()
+            if row is None or row["status"] != "READY_PRIVATE":
+                raise Problem(
+                    422,
+                    "PUBLISH_READINESS_FAILED",
+                    "Publish is not ready",
+                    "Selected media is not ready to publish.",
+                )
+            private_key = str(row["private_s3_key"])
+            source = self._path(private_key)
+            if not source.is_file():
+                raise Problem(
+                    422,
+                    "PUBLISH_READINESS_FAILED",
+                    "Publish is not ready",
+                    "Selected media is not ready to publish.",
+                )
+            payload = source.read_bytes()
+            digest = row["sha256_hex"] or hashlib.sha256(payload).hexdigest()
+            extension = _public_extension(
+                str(row["verified_mime_type"] or row["declared_mime_type"])
+            )
+            public_key = f"snapshots/{workspace_id}/{digest}.{extension}"
+            self._write_file(public_key, payload)
+            cdn = f"https://media.{self._settings.platform_domain}/{public_key}"
+            await session.execute(
+                text(
+                    """
+                    INSERT INTO published_media_pins (
+                        id, workspace_id, published_version_id, media_asset_id,
+                        public_s3_key, public_cdn_path, content_sha256
+                    ) VALUES (
+                        :id, :workspace_id, :published_version_id, :media_id,
+                        :public_key, :cdn, :digest
+                    )
+                    """
+                ),
+                {
+                    "id": uuid7(),
+                    "workspace_id": workspace_id,
+                    "published_version_id": published_version_id,
+                    "media_id": media_id,
+                    "public_key": public_key,
+                    "cdn": cdn,
+                    "digest": digest,
+                },
+            )
+            pinned.append(
+                {
+                    "media_asset_id": str(media_id),
+                    "public_s3_key": public_key,
+                    "public_cdn_url": cdn,
+                    "sha256": str(digest),
+                }
+            )
+        return pinned
+
     async def _store_verdict(
         self,
         session: AsyncSession,
@@ -533,6 +617,10 @@ def _safe_filename(name: str) -> str:
 
 def _iso(value: datetime) -> str:
     return value.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _public_extension(mime: str) -> str:
+    return {"image/jpeg": "jpg", "image/png": "png", "image/webp": "webp"}.get(mime, "bin")
 
 
 def _view(row: Any, *, include_key: bool = False) -> dict[str, object]:

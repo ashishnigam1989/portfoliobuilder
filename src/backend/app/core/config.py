@@ -42,6 +42,9 @@ class Settings(BaseSettings):
     otel_exporter_otlp_endpoint: str = ""
     otel_service_name: str = "portfoliobuilder-api"
     platform_domain: str = Field(default="portfoliobuilder.example")
+    # Proposed length while OQ-PUB-02 is Open. The studio does not display this number.
+    slug_cooldown_days: int = 30
+    internal_service_key: str = ""
     session_ttl_seconds: int = 1_209_600
     auth_lockout_attempts: int = 5
     auth_lockout_seconds: int = 900

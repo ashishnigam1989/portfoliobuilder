@@ -26,6 +26,8 @@ from app.modules.media.api.router import router as media_router
 from app.modules.organization.api.router import router as organization_router
 from app.modules.portfolio.api.router import router as portfolio_router
 from app.modules.profile.api.router import router as profile_router
+from app.modules.publishing.api.router import internal_router as publishing_internal_router
+from app.modules.publishing.api.router import router as publishing_router
 from app.modules.templates.api.router import router as templates_router
 from app.modules.workspace.api.router import router as workspace_router
 from app.wiring import build_runtime
@@ -56,7 +58,7 @@ def _install_openapi(app: FastAPI) -> None:
         schemes = components.setdefault("securitySchemes", {})
         schemes.update(_SECURITY_SCHEMES)
         info = schema.setdefault("info", {})
-        info["x-api-phase"] = "M3 templates, drafts, and studio chrome"
+        info["x-api-phase"] = "M4 publish mode A and mode B"
         app.openapi_schema = schema
         return schema
 
@@ -94,6 +96,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     app.state.profile_service = runtime.profile
     app.state.template_service = runtime.templates
     app.state.portfolio_service = runtime.portfolio
+    app.state.publishing_service = runtime.publishing
     app.state.cms_service = runtime.cms
     app.state.email_outbox = runtime.email
     app.state.session_factory = build_session_factory(engine)
@@ -113,7 +116,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         version="0.0.0",
         summary=(
             "Authoritative HTTP contract for Portfolio Builder. "
-            "M3 adds the template catalog, portfolio drafts, and studio preview."
+            "M4 publishes immutable Mode A and Mode B snapshots."
         ),
         lifespan=lifespan,
         servers=[
@@ -136,12 +139,16 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(media_router)
     app.include_router(templates_router)
     app.include_router(portfolio_router)
+    app.include_router(publishing_router)
+    app.include_router(publishing_internal_router)
     app.include_router(cms_router)
     app.include_router(admin_router)
 
     @app.middleware("http")
     async def bind_principal(request: Request, call_next):  # type: ignore[no-untyped-def]
         request.state.principal = None
+        if request.url.path == "/api/v1/public/portfolios/resolve":
+            return await call_next(request)
         identity = getattr(request.app.state, "identity_service", None)
         settings = getattr(request.app.state, "settings", None)
         if identity is not None and settings is not None:

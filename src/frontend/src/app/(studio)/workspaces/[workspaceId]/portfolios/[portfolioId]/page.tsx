@@ -3,6 +3,7 @@
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
+import { PublishPanel } from "@/components/publish-panel";
 import { problemMessage, studioClient } from "@/lib/browser-api";
 import { PREVIEW_FRAME_WIDTHS } from "@/lib/draft-studio";
 
@@ -31,6 +32,7 @@ export default function PortfolioCanvasPage() {
   const params = useParams<{ workspaceId: string; portfolioId: string }>();
   const [title, setTitle] = useState("");
   const [version, setVersion] = useState(1);
+  const [visibilityMode, setVisibilityMode] = useState("DRAFT_PRIVATE");
   const [templateName, setTemplateName] = useState("");
   const [sections, setSections] = useState<Section[]>([]);
   const [theme, setTheme] = useState<Theme | null>(null);
@@ -52,6 +54,7 @@ export default function PortfolioCanvasPage() {
     const template = isRecord(data.template) ? data.template : {};
     setTitle(text(portfolio.title));
     setVersion(typeof portfolio.version === "number" ? portfolio.version : 1);
+    setVisibilityMode(text(portfolio.visibility_mode) || "DRAFT_PRIVATE");
     setTemplateName(`${text(template.display_name)} ${text(template.semver)}`);
     setSections(Array.isArray(data.sections) ? data.sections.filter(isSection) : []);
     const tokens = isRecord(portfolio.theme_tokens_jsonb) ? portfolio.theme_tokens_jsonb : null;
@@ -248,8 +251,10 @@ export default function PortfolioCanvasPage() {
     <main id="main" className="studio-wide">
       <h1>{title || "Draft portfolio"}</h1>
       <p>
-        Template {templateName}. Draft preview. No public URL yet. Your profile, selected items, and
-        compatible text stay if you change templates.
+        Template {templateName}. Draft preview.
+        {visibilityMode === "PUBLISHED_PUBLIC"
+          ? " Live version is public. Further edits stay in draft until you republish."
+          : " Nothing is public until you publish."}
       </p>
       {error ? <p role="alert">{error}</p> : null}
       {message ? <p role="status">{message}</p> : null}
@@ -340,8 +345,8 @@ export default function PortfolioCanvasPage() {
         <fieldset>
           <legend>Change template</legend>
           <p>
-            Your profile, selected items, and compatible text overrides stay. There is no live site to
-            replace yet.
+            Your profile, selected items, SEO, and compatible text overrides stay. The live site stays
+            on the current published version until you republish.
           </p>
           <label>
             Template
@@ -365,6 +370,15 @@ export default function PortfolioCanvasPage() {
         <button type="submit">Switch template</button>
       </form>
       {switchSummary ? <p role="status">{switchSummary}</p> : null}
+      {params.workspaceId && params.portfolioId ? (
+        <PublishPanel
+          workspaceId={params.workspaceId}
+          portfolioId={params.portfolioId}
+          version={version}
+          visibilityMode={visibilityMode}
+          onChanged={load}
+        />
+      ) : null}
     </main>
   );
 }

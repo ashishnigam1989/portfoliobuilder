@@ -987,6 +987,56 @@ class PortfolioService:
                 "live_url": None,
             }
 
+    async def load_publish_bundle(
+        self, session: AsyncSession, workspace_id: UUID, portfolio_id: UUID
+    ) -> dict[str, object]:
+        """Draft projection for the publishing module. The caller already authorized it."""
+
+        return await self._draft(session, workspace_id, portfolio_id)
+
+    async def apply_publish_state(
+        self,
+        session: AsyncSession,
+        *,
+        workspace_id: UUID,
+        portfolio_id: UUID,
+        expected_version: int,
+        visibility_mode: str,
+        active_published_version_id: UUID | None,
+        touch_published_at: bool,
+    ) -> int:
+        pin = (
+            "active_published_version_id = :active_id"
+            if active_published_version_id is not None
+            else "active_published_version_id = NULL"
+        )
+        published = "last_published_at = now()," if touch_published_at else ""
+        result = await session.execute(
+            text(
+                f"""
+                UPDATE portfolios
+                SET visibility_mode = :visibility_mode,
+                    {pin},
+                    {published}
+                    version = version + 1,
+                    updated_at = now()
+                WHERE workspace_id = :workspace_id AND id = :id AND version = :version
+                RETURNING version
+                """
+            ),
+            {
+                "visibility_mode": visibility_mode,
+                "active_id": active_published_version_id,
+                "workspace_id": workspace_id,
+                "id": portfolio_id,
+                "version": expected_version,
+            },
+        )
+        version = result.scalar()
+        if version is None:
+            raise _conflict()
+        return int(version)
+
     async def _seed_sections(
         self,
         session: AsyncSession,

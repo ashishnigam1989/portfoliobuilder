@@ -421,6 +421,87 @@ class ProfileService:
             ]
         return {"profile": profile, "slots": slots}
 
+    async def publication_facts(
+        self, session: AsyncSession, workspace_id: UUID
+    ) -> dict[str, object]:
+        """Privacy-filtered facts for a published snapshot. Private contact stays null."""
+
+        bundled = await self.slot_items(session, workspace_id)
+        profile = bundled["profile"]
+        if not isinstance(profile, Mapping):
+            raise _missing_item()
+        contact_raw = profile.get("contact_preferences_jsonb")
+        contact = contact_raw if isinstance(contact_raw, Mapping) else {}
+        location_raw = profile.get("location_jsonb")
+        location = location_raw if isinstance(location_raw, Mapping) else {}
+        location_label = None
+        if location.get("show_publicly_default") is True:
+            pieces = (
+                location.get("city"),
+                location.get("region"),
+                location.get("country_code"),
+            )
+            parts = [part for part in pieces if isinstance(part, str) and part.strip()]
+            location_label = ", ".join(parts) if parts else None
+        profile_id = profile["id"]
+        links = (
+            (
+                await session.execute(
+                    text(
+                        """
+                        SELECT platform, display_label, url
+                        FROM profile_social_links
+                        WHERE workspace_id = :workspace_id AND profile_id = :profile_id
+                        ORDER BY sort_order, id
+                        """
+                    ),
+                    {"workspace_id": workspace_id, "profile_id": profile_id},
+                )
+            )
+            .mappings()
+            .all()
+        )
+        labels: dict[str, str] = {}
+        slots = bundled["slots"]
+        if isinstance(slots, Mapping):
+            for rows in slots.values():
+                if not isinstance(rows, list):
+                    continue
+                for item in rows:
+                    if not isinstance(item, Mapping):
+                        continue
+                    label = item.get("label")
+                    key = f"{item['entity_type']}:{item['id']}"
+                    labels[key] = label if isinstance(label, str) else ""
+        avatar = profile.get("avatar_media_id")
+        show_email = contact.get("show_public_email_on_web") is True
+        show_phone = contact.get("show_phone_on_web") is True
+        public_email = contact.get("public_email") if show_email else None
+        phone = contact.get("phone_e164_or_local") if show_phone else None
+        return {
+            "full_name": profile.get("full_name"),
+            "headline": profile.get("headline"),
+            "summary_ast": profile.get("summary_ast"),
+            "location_label": location_label,
+            "avatar_media_id": None if avatar is None else str(avatar),
+            "contact": {
+                "public_email": public_email if isinstance(public_email, str) else None,
+                "phone": phone if isinstance(phone, str) else None,
+                "availability_status": contact.get("availability_status"),
+                "cta_label": contact.get("cta_label"),
+                "cta_url": contact.get("cta_url"),
+            },
+            "social_links": [
+                {
+                    "platform": row["platform"],
+                    "label": row["display_label"] or row["platform"],
+                    "url": row["url"],
+                }
+                for row in links
+            ],
+            "labels": labels,
+        }
+
     async def read_canonical(
         self,
         session: AsyncSession,

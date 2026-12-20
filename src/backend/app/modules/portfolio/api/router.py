@@ -1,4 +1,4 @@
-"""Draft portfolio HTTP routes. Publish routes stay unmounted until M4."""
+"""Draft portfolio HTTP routes. Publish routes live in the publishing module."""
 
 from uuid import UUID
 

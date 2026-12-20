@@ -1,1 +1,1 @@
-"""publishing bounded context. M0 package shell. Product behavior arrives in a later milestone."""
+"""publishing bounded context. M4 serves Mode A and Mode B snapshots."""
