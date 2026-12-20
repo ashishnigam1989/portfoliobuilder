@@ -62,6 +62,8 @@ class Settings(BaseSettings):
     oauth_enabled_providers: str = ""
     allowed_origins: str = "http://localhost:3000,http://127.0.0.1:3000"
     export_storage_dir: str = "/tmp/portfoliobuilder-exports"
+    # OQ-RES-01 stays Open. DOCX is accepted by the enum and rejected unless listed here.
+    enabled_resume_export_formats: str = "PDF"
     session_cookie_secure: bool | None = None
 
     def use_secure_cookie(self) -> bool:
@@ -75,6 +77,13 @@ class Settings(BaseSettings):
         if self.use_secure_cookie():
             return "__Host-pb_session"
         return "pb_session_dev"
+
+    def enabled_resume_export_formats_set(self) -> frozenset[str]:
+        return frozenset(
+            item.strip().upper()
+            for item in self.enabled_resume_export_formats.split(",")
+            if item.strip()
+        )
 
     def enabled_oauth_providers(self) -> frozenset[str]:
         return frozenset(

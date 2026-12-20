@@ -1,1 +1,1 @@
-"""resume bounded context. M0 package shell. Product behavior arrives in a later milestone."""
+"""resume bounded context. M5 owns drafts, immutable versions, and PDF export."""

@@ -447,116 +447,6 @@
         "title": "ChangePasswordRequest",
         "type": "object"
       },
-      "CopyOverrideBody": {
-        "additionalProperties": false,
-        "properties": {
-          "field_key": {
-            "maxLength": 64,
-            "minLength": 1,
-            "title": "Field Key",
-            "type": "string"
-          },
-          "override_payload": {
-            "$ref": "#/components/schemas/CopyPayload"
-          },
-          "target_entity_id": {
-            "anyOf": [
-              {
-                "format": "uuid",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Target Entity Id"
-          },
-          "target_entity_type": {
-            "maxLength": 40,
-            "minLength": 1,
-            "title": "Target Entity Type",
-            "type": "string"
-          }
-        },
-        "required": [
-          "target_entity_type",
-          "field_key",
-          "override_payload"
-        ],
-        "title": "CopyOverrideBody",
-        "type": "object"
-      },
-      "CopyPayload": {
-        "additionalProperties": false,
-        "properties": {
-          "canonical_source_sha256": {
-            "maxLength": 64,
-            "minLength": 64,
-            "title": "Canonical Source Sha256",
-            "type": "string"
-          },
-          "highlight_texts": {
-            "anyOf": [
-              {
-                "items": {
-                  "type": "string"
-                },
-                "maxItems": 20,
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Highlight Texts"
-          },
-          "plain_text": {
-            "anyOf": [
-              {
-                "maxLength": 400,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Plain Text"
-          },
-          "rich_text_ast": {
-            "anyOf": [
-              {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Rich Text Ast"
-          },
-          "schema_version": {
-            "const": 1,
-            "default": 1,
-            "title": "Schema Version",
-            "type": "integer"
-          },
-          "value_kind": {
-            "enum": [
-              "PLAIN_TEXT",
-              "RICH_TEXT_AST",
-              "HIGHLIGHT_LIST"
-            ],
-            "title": "Value Kind",
-            "type": "string"
-          }
-        },
-        "required": [
-          "value_kind",
-          "canonical_source_sha256"
-        ],
-        "title": "CopyPayload",
-        "type": "object"
-      },
       "CustomItemCreate": {
         "additionalProperties": false,
         "properties": {
@@ -1285,6 +1175,66 @@
         "title": "ExperiencePatch",
         "type": "object"
       },
+      "ExportCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "export_format": {
+            "enum": [
+              "PDF",
+              "DOCX"
+            ],
+            "title": "Export Format",
+            "type": "string"
+          }
+        },
+        "required": [
+          "export_format"
+        ],
+        "title": "ExportCreate",
+        "type": "object"
+      },
+      "FormattingTokens": {
+        "additionalProperties": false,
+        "properties": {
+          "font_scale": {
+            "default": "MEDIUM",
+            "enum": [
+              "SMALL",
+              "MEDIUM",
+              "LARGE"
+            ],
+            "title": "Font Scale",
+            "type": "string"
+          },
+          "margin_preset": {
+            "default": "NORMAL",
+            "enum": [
+              "COMPACT",
+              "NORMAL",
+              "GENEROUS"
+            ],
+            "title": "Margin Preset",
+            "type": "string"
+          },
+          "page_size": {
+            "default": "A4",
+            "enum": [
+              "A4",
+              "LETTER"
+            ],
+            "title": "Page Size",
+            "type": "string"
+          },
+          "schema_version": {
+            "const": 1,
+            "default": 1,
+            "title": "Schema Version",
+            "type": "integer"
+          }
+        },
+        "title": "FormattingTokens",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -1494,62 +1444,6 @@
           "role"
         ],
         "title": "InvitationBody",
-        "type": "object"
-      },
-      "ItemWrite": {
-        "additionalProperties": false,
-        "properties": {
-          "is_featured": {
-            "default": false,
-            "title": "Is Featured",
-            "type": "boolean"
-          },
-          "is_visible": {
-            "default": true,
-            "title": "Is Visible",
-            "type": "boolean"
-          },
-          "sort_order": {
-            "default": 0,
-            "maximum": 10000.0,
-            "minimum": 0.0,
-            "title": "Sort Order",
-            "type": "integer"
-          },
-          "source_entity_id": {
-            "format": "uuid",
-            "title": "Source Entity Id",
-            "type": "string"
-          },
-          "source_entity_type": {
-            "maxLength": 40,
-            "minLength": 1,
-            "title": "Source Entity Type",
-            "type": "string"
-          }
-        },
-        "required": [
-          "source_entity_type",
-          "source_entity_id"
-        ],
-        "title": "ItemWrite",
-        "type": "object"
-      },
-      "ItemsBody": {
-        "additionalProperties": false,
-        "properties": {
-          "items": {
-            "items": {
-              "$ref": "#/components/schemas/ItemWrite"
-            },
-            "title": "Items",
-            "type": "array"
-          }
-        },
-        "required": [
-          "items"
-        ],
-        "title": "ItemsBody",
         "type": "object"
       },
       "LivenessResponse": {
@@ -2582,6 +2476,125 @@
         "title": "ReorderBody",
         "type": "object"
       },
+      "ResumeCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "target_role_title": {
+            "maxLength": 140,
+            "minLength": 1,
+            "title": "Target Role Title",
+            "type": "string"
+          },
+          "template_version_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Template Version Id"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 140,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          }
+        },
+        "required": [
+          "target_role_title"
+        ],
+        "title": "ResumeCreate",
+        "type": "object"
+      },
+      "ResumePatch": {
+        "additionalProperties": false,
+        "properties": {
+          "formatting_tokens": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FormattingTokens"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "target_company_or_domain": {
+            "anyOf": [
+              {
+                "maxLength": 140,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Company Or Domain"
+          },
+          "target_job_description_text": {
+            "anyOf": [
+              {
+                "maxLength": 12000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Job Description Text"
+          },
+          "target_role_title": {
+            "anyOf": [
+              {
+                "maxLength": 140,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Role Title"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 140,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version"
+          }
+        },
+        "title": "ResumePatch",
+        "type": "object"
+      },
       "RollbackBody": {
         "additionalProperties": false,
         "properties": {
@@ -2606,86 +2619,6 @@
           "source_version_number"
         ],
         "title": "RollbackBody",
-        "type": "object"
-      },
-      "SectionWrite": {
-        "additionalProperties": false,
-        "properties": {
-          "display_title_override": {
-            "anyOf": [
-              {
-                "maxLength": 100,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Display Title Override"
-          },
-          "id": {
-            "format": "uuid",
-            "title": "Id",
-            "type": "string"
-          },
-          "is_visible": {
-            "title": "Is Visible",
-            "type": "boolean"
-          },
-          "layout_variant": {
-            "anyOf": [
-              {
-                "maxLength": 40,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Layout Variant"
-          },
-          "sort_order": {
-            "maximum": 10000.0,
-            "minimum": 0.0,
-            "title": "Sort Order",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "id",
-          "is_visible",
-          "sort_order"
-        ],
-        "title": "SectionWrite",
-        "type": "object"
-      },
-      "SectionsBody": {
-        "additionalProperties": false,
-        "properties": {
-          "sections": {
-            "items": {
-              "$ref": "#/components/schemas/SectionWrite"
-            },
-            "minItems": 1,
-            "title": "Sections",
-            "type": "array"
-          },
-          "version": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Version"
-          }
-        },
-        "required": [
-          "sections"
-        ],
-        "title": "SectionsBody",
         "type": "object"
       },
       "SeoSettingsBody": {
@@ -3317,6 +3250,32 @@
         "title": "StepUpVerifyRequest",
         "type": "object"
       },
+      "SwitchLayoutBody": {
+        "additionalProperties": false,
+        "properties": {
+          "target_template_id": {
+            "format": "uuid",
+            "title": "Target Template Id",
+            "type": "string"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version"
+          }
+        },
+        "required": [
+          "target_template_id"
+        ],
+        "title": "SwitchLayoutBody",
+        "type": "object"
+      },
       "SwitchTemplateBody": {
         "additionalProperties": false,
         "properties": {
@@ -3808,6 +3767,33 @@
         "title": "ValidationError",
         "type": "object"
       },
+      "VersionCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "auto_enqueue_export_formats": {
+            "items": {
+              "enum": [
+                "PDF",
+                "DOCX"
+              ],
+              "type": "string"
+            },
+            "title": "Auto Enqueue Export Formats",
+            "type": "array"
+          },
+          "version_label": {
+            "maxLength": 140,
+            "minLength": 1,
+            "title": "Version Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "version_label"
+        ],
+        "title": "VersionCreate",
+        "type": "object"
+      },
       "WorkspaceBrief": {
         "properties": {
           "display_name": {
@@ -3865,6 +3851,474 @@
         },
         "title": "WorkspaceSettingsBody",
         "type": "object"
+      },
+      "app__modules__portfolio__api__schemas__CopyOverrideBody": {
+        "additionalProperties": false,
+        "properties": {
+          "field_key": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Field Key",
+            "type": "string"
+          },
+          "override_payload": {
+            "$ref": "#/components/schemas/app__modules__portfolio__api__schemas__CopyPayload"
+          },
+          "target_entity_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Entity Id"
+          },
+          "target_entity_type": {
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Target Entity Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "target_entity_type",
+          "field_key",
+          "override_payload"
+        ],
+        "title": "CopyOverrideBody",
+        "type": "object"
+      },
+      "app__modules__portfolio__api__schemas__CopyPayload": {
+        "additionalProperties": false,
+        "properties": {
+          "canonical_source_sha256": {
+            "maxLength": 64,
+            "minLength": 64,
+            "title": "Canonical Source Sha256",
+            "type": "string"
+          },
+          "highlight_texts": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 20,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Highlight Texts"
+          },
+          "plain_text": {
+            "anyOf": [
+              {
+                "maxLength": 400,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plain Text"
+          },
+          "rich_text_ast": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rich Text Ast"
+          },
+          "schema_version": {
+            "const": 1,
+            "default": 1,
+            "title": "Schema Version",
+            "type": "integer"
+          },
+          "value_kind": {
+            "enum": [
+              "PLAIN_TEXT",
+              "RICH_TEXT_AST",
+              "HIGHLIGHT_LIST"
+            ],
+            "title": "Value Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "value_kind",
+          "canonical_source_sha256"
+        ],
+        "title": "CopyPayload",
+        "type": "object"
+      },
+      "app__modules__portfolio__api__schemas__ItemWrite": {
+        "additionalProperties": false,
+        "properties": {
+          "is_featured": {
+            "default": false,
+            "title": "Is Featured",
+            "type": "boolean"
+          },
+          "is_visible": {
+            "default": true,
+            "title": "Is Visible",
+            "type": "boolean"
+          },
+          "sort_order": {
+            "default": 0,
+            "maximum": 10000.0,
+            "minimum": 0.0,
+            "title": "Sort Order",
+            "type": "integer"
+          },
+          "source_entity_id": {
+            "format": "uuid",
+            "title": "Source Entity Id",
+            "type": "string"
+          },
+          "source_entity_type": {
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Source Entity Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source_entity_type",
+          "source_entity_id"
+        ],
+        "title": "ItemWrite",
+        "type": "object"
+      },
+      "app__modules__portfolio__api__schemas__ItemsBody": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/app__modules__portfolio__api__schemas__ItemWrite"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "ItemsBody",
+        "type": "object"
+      },
+      "app__modules__portfolio__api__schemas__SectionWrite": {
+        "additionalProperties": false,
+        "properties": {
+          "display_title_override": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Display Title Override"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_visible": {
+            "title": "Is Visible",
+            "type": "boolean"
+          },
+          "layout_variant": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Layout Variant"
+          },
+          "sort_order": {
+            "maximum": 10000.0,
+            "minimum": 0.0,
+            "title": "Sort Order",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "is_visible",
+          "sort_order"
+        ],
+        "title": "SectionWrite",
+        "type": "object"
+      },
+      "app__modules__portfolio__api__schemas__SectionsBody": {
+        "additionalProperties": false,
+        "properties": {
+          "sections": {
+            "items": {
+              "$ref": "#/components/schemas/app__modules__portfolio__api__schemas__SectionWrite"
+            },
+            "minItems": 1,
+            "title": "Sections",
+            "type": "array"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version"
+          }
+        },
+        "required": [
+          "sections"
+        ],
+        "title": "SectionsBody",
+        "type": "object"
+      },
+      "app__modules__resume__api__schemas__CopyOverrideBody": {
+        "additionalProperties": false,
+        "properties": {
+          "field_key": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Field Key",
+            "type": "string"
+          },
+          "override_payload": {
+            "$ref": "#/components/schemas/app__modules__resume__api__schemas__CopyPayload"
+          },
+          "target_entity_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Entity Id"
+          },
+          "target_entity_type": {
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Target Entity Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "target_entity_type",
+          "field_key",
+          "override_payload"
+        ],
+        "title": "CopyOverrideBody",
+        "type": "object"
+      },
+      "app__modules__resume__api__schemas__CopyPayload": {
+        "additionalProperties": false,
+        "properties": {
+          "canonical_source_sha256": {
+            "maxLength": 64,
+            "minLength": 64,
+            "title": "Canonical Source Sha256",
+            "type": "string"
+          },
+          "plain_text": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plain Text"
+          },
+          "rich_text_ast": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rich Text Ast"
+          },
+          "schema_version": {
+            "const": 1,
+            "default": 1,
+            "title": "Schema Version",
+            "type": "integer"
+          },
+          "value_kind": {
+            "enum": [
+              "PLAIN_TEXT",
+              "RICH_TEXT_AST"
+            ],
+            "title": "Value Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "value_kind",
+          "canonical_source_sha256"
+        ],
+        "title": "CopyPayload",
+        "type": "object"
+      },
+      "app__modules__resume__api__schemas__ItemWrite": {
+        "additionalProperties": false,
+        "properties": {
+          "is_visible": {
+            "default": true,
+            "title": "Is Visible",
+            "type": "boolean"
+          },
+          "selected_highlight_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 20,
+            "title": "Selected Highlight Ids",
+            "type": "array"
+          },
+          "sort_order": {
+            "default": 0,
+            "maximum": 10000.0,
+            "minimum": 0.0,
+            "title": "Sort Order",
+            "type": "integer"
+          },
+          "source_entity_id": {
+            "format": "uuid",
+            "title": "Source Entity Id",
+            "type": "string"
+          },
+          "source_entity_type": {
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Source Entity Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source_entity_type",
+          "source_entity_id"
+        ],
+        "title": "ItemWrite",
+        "type": "object"
+      },
+      "app__modules__resume__api__schemas__ItemsBody": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/app__modules__resume__api__schemas__ItemWrite"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "ItemsBody",
+        "type": "object"
+      },
+      "app__modules__resume__api__schemas__SectionWrite": {
+        "additionalProperties": false,
+        "properties": {
+          "display_heading_override": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Display Heading Override"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_visible": {
+            "title": "Is Visible",
+            "type": "boolean"
+          },
+          "sort_order": {
+            "maximum": 10000.0,
+            "minimum": 0.0,
+            "title": "Sort Order",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "is_visible",
+          "sort_order"
+        ],
+        "title": "SectionWrite",
+        "type": "object"
+      },
+      "app__modules__resume__api__schemas__SectionsBody": {
+        "additionalProperties": false,
+        "properties": {
+          "sections": {
+            "items": {
+              "$ref": "#/components/schemas/app__modules__resume__api__schemas__SectionWrite"
+            },
+            "minItems": 1,
+            "title": "Sections",
+            "type": "array"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version"
+          }
+        },
+        "required": [
+          "sections"
+        ],
+        "title": "SectionsBody",
+        "type": "object"
       }
     },
     "securitySchemes": {
@@ -3883,10 +4337,10 @@
     }
   },
   "info": {
-    "summary": "Authoritative HTTP contract for Portfolio Builder. M4 publishes immutable Mode A and Mode B snapshots.",
+    "summary": "Authoritative HTTP contract for Portfolio Builder. M5 adds role-targeted resumes, immutable versions, and PDF export.",
     "title": "Portfolio Builder Modular Monolith API",
     "version": "0.0.0",
-    "x-api-phase": "M4 publish mode A and mode B"
+    "x-api-phase": "M5 resume studio"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -6348,7 +6802,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/CopyOverrideBody"
+                "$ref": "#/components/schemas/app__modules__portfolio__api__schemas__CopyOverrideBody"
               }
             }
           },
@@ -6830,7 +7284,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SectionsBody"
+                "$ref": "#/components/schemas/app__modules__portfolio__api__schemas__SectionsBody"
               }
             }
           },
@@ -6905,7 +7359,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ItemsBody"
+                "$ref": "#/components/schemas/app__modules__portfolio__api__schemas__ItemsBody"
               }
             }
           },
@@ -11599,6 +12053,1315 @@
         "summary": "Create Profile",
         "tags": [
           "profile"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspace_id}/resumes": {
+      "get": {
+        "operationId": "resume_list",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Resume List",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Resumes",
+        "tags": [
+          "resume"
+        ]
+      },
+      "post": {
+        "operationId": "resume_create",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResumeCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Resume",
+        "tags": [
+          "resume"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspace_id}/resumes/{resume_id}": {
+      "delete": {
+        "operationId": "resume_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "resume_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Resume Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Resume",
+        "tags": [
+          "resume"
+        ]
+      },
+      "get": {
+        "operationId": "resume_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "resume_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Resume Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Resume Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Resume",
+        "tags": [
+          "resume"
+        ]
+      },
+      "patch": {
+        "operationId": "resume_update",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "resume_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Resume Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResumePatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Resume Update",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update Resume",
+        "tags": [
+          "resume"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspace_id}/resumes/{resume_id}/copy-overrides": {
+      "get": {
+        "operationId": "resume_list_overrides",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "resume_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Resume Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Resume List Overrides",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Overrides",
+        "tags": [
+          "resume"
+        ]
+      },
+      "put": {
+        "operationId": "resume_upsert_override",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "resume_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Resume Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/app__modules__resume__api__schemas__CopyOverrideBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Resume Upsert Override",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Upsert Override",
+        "tags": [
+          "resume"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspace_id}/resumes/{resume_id}/copy-overrides/{override_id}": {
+      "delete": {
+        "operationId": "resume_delete_override",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "resume_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Resume Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "override_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Override Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Override",
+        "tags": [
+          "resume"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspace_id}/resumes/{resume_id}/copy-overrides/{override_id}/promote": {
+      "post": {
+        "operationId": "resume_promote_override_to_profile",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "resume_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Resume Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "override_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Override Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Resume Promote Override To Profile",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Promote Override",
+        "tags": [
+          "resume"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspace_id}/resumes/{resume_id}/preview": {
+      "get": {
+        "operationId": "resume_preview_draft",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "resume_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Resume Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Resume Preview Draft",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Preview Resume",
+        "tags": [
+          "resume"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspace_id}/resumes/{resume_id}/sections": {
+      "put": {
+        "operationId": "resume_put_sections",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "resume_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Resume Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/app__modules__resume__api__schemas__SectionsBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Resume Put Sections",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Put Sections",
+        "tags": [
+          "resume"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspace_id}/resumes/{resume_id}/sections/{section_config_id}/items": {
+      "put": {
+        "operationId": "resume_put_section_items",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "resume_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Resume Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "section_config_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Section Config Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/app__modules__resume__api__schemas__ItemsBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Resume Put Section Items",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Put Items",
+        "tags": [
+          "resume"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspace_id}/resumes/{resume_id}/switch-layout": {
+      "post": {
+        "operationId": "resume_switch_layout",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "resume_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Resume Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SwitchLayoutBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Resume Switch Layout",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Switch Layout",
+        "tags": [
+          "resume"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspace_id}/resumes/{resume_id}/versions": {
+      "get": {
+        "operationId": "resume_list_versions",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "resume_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Resume Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Resume List Versions",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Versions",
+        "tags": [
+          "resume"
+        ]
+      },
+      "post": {
+        "operationId": "resume_create_version",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "resume_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Resume Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VersionCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Version",
+        "tags": [
+          "resume"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspace_id}/resumes/{resume_id}/versions/{version_id}": {
+      "get": {
+        "operationId": "resume_get_version",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "resume_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Resume Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "version_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Version Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Resume Get Version",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Version",
+        "tags": [
+          "resume"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspace_id}/resumes/{resume_id}/versions/{version_id}/exports": {
+      "post": {
+        "operationId": "resume_request_export",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "resume_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Resume Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "version_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Version Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExportCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Request Export",
+        "tags": [
+          "resume"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspace_id}/resumes/{resume_id}/versions/{version_id}/exports/{export_id}": {
+      "get": {
+        "operationId": "resume_get_export_status",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "resume_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Resume Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "version_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Version Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "export_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Export Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Resume Get Export Status",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Export Status",
+        "tags": [
+          "resume"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspace_id}/resumes/{resume_id}/versions/{version_id}/exports/{export_id}/content": {
+      "get": {
+        "operationId": "resume_read_signed_export",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "resume_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Resume Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "version_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Version Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "export_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Export Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "exp",
+            "required": true,
+            "schema": {
+              "title": "Exp",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "sig",
+            "required": true,
+            "schema": {
+              "title": "Sig",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Read Signed Export",
+        "tags": [
+          "resume"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspace_id}/resumes/{resume_id}/versions/{version_id}/exports/{export_id}/download": {
+      "get": {
+        "operationId": "resume_download_export",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "resume_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Resume Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "version_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Version Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "export_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Export Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Resume Download Export",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Download Export",
+        "tags": [
+          "resume"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspace_id}/resumes/{resume_id}/versions/{version_id}/restore-to-draft": {
+      "post": {
+        "operationId": "resume_restore_version_to_draft",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "resume_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Resume Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "version_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Version Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Resume Restore Version To Draft",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Restore Version",
+        "tags": [
+          "resume"
         ]
       }
     },

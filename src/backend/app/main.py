@@ -28,6 +28,7 @@ from app.modules.portfolio.api.router import router as portfolio_router
 from app.modules.profile.api.router import router as profile_router
 from app.modules.publishing.api.router import internal_router as publishing_internal_router
 from app.modules.publishing.api.router import router as publishing_router
+from app.modules.resume.api.router import router as resume_router
 from app.modules.templates.api.router import router as templates_router
 from app.modules.workspace.api.router import router as workspace_router
 from app.wiring import build_runtime
@@ -58,7 +59,7 @@ def _install_openapi(app: FastAPI) -> None:
         schemes = components.setdefault("securitySchemes", {})
         schemes.update(_SECURITY_SCHEMES)
         info = schema.setdefault("info", {})
-        info["x-api-phase"] = "M4 publish mode A and mode B"
+        info["x-api-phase"] = "M5 resume studio"
         app.openapi_schema = schema
         return schema
 
@@ -97,6 +98,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     app.state.template_service = runtime.templates
     app.state.portfolio_service = runtime.portfolio
     app.state.publishing_service = runtime.publishing
+    app.state.resume_service = runtime.resume
     app.state.cms_service = runtime.cms
     app.state.email_outbox = runtime.email
     app.state.session_factory = build_session_factory(engine)
@@ -116,7 +118,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         version="0.0.0",
         summary=(
             "Authoritative HTTP contract for Portfolio Builder. "
-            "M4 publishes immutable Mode A and Mode B snapshots."
+            "M5 adds role-targeted resumes, immutable versions, and PDF export."
         ),
         lifespan=lifespan,
         servers=[
@@ -141,6 +143,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(portfolio_router)
     app.include_router(publishing_router)
     app.include_router(publishing_internal_router)
+    app.include_router(resume_router)
     app.include_router(cms_router)
     app.include_router(admin_router)
 

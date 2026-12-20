@@ -102,7 +102,10 @@ export default function WorkspaceDashboardPage() {
       </section>
       <section aria-label="Resumes">
         <h2>Resumes</h2>
-        <p>{resumes} resume drafts. Resume studio is a later step.</p>
+        <p>
+          {resumes} resume drafts.{" "}
+          <Link href={`/workspaces/${params.workspaceId}/resumes`}>Open resumes</Link>
+        </p>
       </section>
       <section aria-label="Suggestions and comments">
         <h2>Waiting</h2>

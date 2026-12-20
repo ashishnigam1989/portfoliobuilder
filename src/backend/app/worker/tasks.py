@@ -11,7 +11,6 @@ from typing import Any
 # Names from DOC-P7-01 and DOC-P4-05. Values are the milestone that implements them.
 DEFERRED_JOBS: Mapping[str, str] = MappingProxyType(
     {
-        "render_resume_export_pdf": "M5",
         "expire_stale_ai_suggestions": "M6",
         "rollup_ai_usage_metrics": "M6",
         "process_billing_webhook": "M8",
@@ -89,6 +88,17 @@ async def parse_staged_resume_import(
     from uuid import UUID
 
     await ctx["runtime"].profile.parse_import(UUID(workspace_id), UUID(staging_id), UUID(user_id))
+    return "ok"
+
+
+async def render_resume_export_pdf(
+    ctx: dict[str, Any], workspace_id: str, export_id: str, user_id: str
+) -> str:
+    from uuid import UUID
+
+    await ctx["runtime"].resume.render_queued_pdf(
+        UUID(workspace_id), UUID(export_id), UUID(user_id)
+    )
     return "ok"
 
 

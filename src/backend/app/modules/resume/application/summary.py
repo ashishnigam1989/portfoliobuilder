@@ -1,4 +1,4 @@
-"""Empty resume counts for the studio dashboard. Resume drafting is M5."""
+"""Dashboard resume counts. The live summary is ResumeService.summarize."""
 
 
 def empty_resume_summary() -> dict[str, object]:

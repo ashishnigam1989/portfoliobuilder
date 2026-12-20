@@ -502,6 +502,210 @@ class ProfileService:
             "labels": labels,
         }
 
+    async def resume_source_facts(
+        self, session: AsyncSession, workspace_id: UUID
+    ) -> dict[str, object]:
+        """Canonical facts a resume snapshot may freeze. Callers already set the tenant."""
+
+        profile = await self._profile_row(session, workspace_id)
+        profile_id = UUID(str(profile["id"]))
+        contact_raw = profile.get("contact_preferences_jsonb")
+        contact = contact_raw if isinstance(contact_raw, Mapping) else {}
+        email = contact.get("public_email")
+        phone = contact.get("phone_e164_or_local")
+        include_phone = contact.get("include_phone_on_resume") is not False
+        params = {"workspace_id": workspace_id, "profile_id": profile_id}
+        experiences = await self._fact_rows(
+            session,
+            """
+            SELECT id, role_title, organization_name, location_label,
+                   start_year_month, end_year_month, is_current
+            FROM profile_experiences
+            WHERE workspace_id = :workspace_id AND profile_id = :profile_id
+            ORDER BY sort_order, id
+            """,
+            params,
+        )
+        experience_highlights = await self._fact_rows(
+            session,
+            """
+            SELECT id, experience_id, highlight_text
+            FROM profile_experience_highlights
+            WHERE workspace_id = :workspace_id
+            ORDER BY sort_order, id
+            """,
+            {"workspace_id": workspace_id},
+        )
+        projects = await self._fact_rows(
+            session,
+            """
+            SELECT id, title, role_or_contribution, start_year_month, end_year_month
+            FROM profile_projects
+            WHERE workspace_id = :workspace_id AND profile_id = :profile_id
+            ORDER BY sort_order, id
+            """,
+            params,
+        )
+        project_highlights = await self._fact_rows(
+            session,
+            """
+            SELECT id, project_id, highlight_text
+            FROM profile_project_highlights
+            WHERE workspace_id = :workspace_id
+            ORDER BY sort_order, id
+            """,
+            {"workspace_id": workspace_id},
+        )
+        skills = await self._fact_rows(
+            session,
+            """
+            SELECT id, name, category
+            FROM profile_skills
+            WHERE workspace_id = :workspace_id AND profile_id = :profile_id
+            ORDER BY sort_order, id
+            """,
+            params,
+        )
+        educations = await self._fact_rows(
+            session,
+            """
+            SELECT id, institution_name, credential_type, field_of_study,
+                   start_year_month, end_year_month
+            FROM profile_educations
+            WHERE workspace_id = :workspace_id AND profile_id = :profile_id
+            ORDER BY sort_order, id
+            """,
+            params,
+        )
+        certifications = await self._fact_rows(
+            session,
+            """
+            SELECT id, name, issuing_organization, issue_year_month
+            FROM profile_certifications
+            WHERE workspace_id = :workspace_id AND profile_id = :profile_id
+            ORDER BY sort_order, id
+            """,
+            params,
+        )
+        publications = await self._fact_rows(
+            session,
+            """
+            SELECT id, title, publisher_or_venue, published_year_month
+            FROM profile_publications
+            WHERE workspace_id = :workspace_id AND profile_id = :profile_id
+            ORDER BY sort_order, id
+            """,
+            params,
+        )
+        achievements = await self._fact_rows(
+            session,
+            """
+            SELECT id, title, issuer_or_venue, achieved_year_month
+            FROM profile_achievements
+            WHERE workspace_id = :workspace_id AND profile_id = :profile_id
+            ORDER BY sort_order, id
+            """,
+            params,
+        )
+        custom_sections = await self._fact_rows(
+            session,
+            """
+            SELECT id, section_title
+            FROM profile_custom_sections
+            WHERE workspace_id = :workspace_id AND profile_id = :profile_id
+            ORDER BY sort_order, id
+            """,
+            params,
+        )
+        custom_items = await self._fact_rows(
+            session,
+            """
+            SELECT id, custom_section_id, item_title, item_subtitle
+            FROM profile_custom_section_items
+            WHERE workspace_id = :workspace_id
+            ORDER BY sort_order, id
+            """,
+            {"workspace_id": workspace_id},
+        )
+        links = await self._fact_rows(
+            session,
+            """
+            SELECT platform, display_label, url
+            FROM profile_social_links
+            WHERE workspace_id = :workspace_id AND profile_id = :profile_id
+            ORDER BY sort_order, id
+            """,
+            params,
+        )
+        return {
+            "profile_id": str(profile_id),
+            "profile_version": _as_int(profile["version"]),
+            "full_name": profile.get("full_name"),
+            "headline": profile.get("headline") or "",
+            "summary_text": _plain_document(profile.get("summary_ast")),
+            "email": email if isinstance(email, str) else None,
+            "phone": phone if include_phone and isinstance(phone, str) else None,
+            "location_label": _location_label(profile.get("location_jsonb")),
+            "links": [
+                {
+                    "platform": row["platform"],
+                    "label": row["display_label"] or row["platform"],
+                    "url": row["url"],
+                }
+                for row in links
+            ],
+            "experiences": [_experience_fact(row, experience_highlights) for row in experiences],
+            "projects": [_project_fact(row, project_highlights) for row in projects],
+            "skills": [
+                {
+                    "id": str(row["id"]),
+                    "name": row["name"],
+                    "category": row["category"],
+                    "entity_type": "SKILL",
+                }
+                for row in skills
+            ],
+            "educations": [_education_fact(row) for row in educations],
+            "certifications": [
+                {
+                    "id": str(row["id"]),
+                    "name": row["name"],
+                    "title": row["name"],
+                    "detail": row["issuing_organization"],
+                    "dates": row["issue_year_month"] or "",
+                    "entity_type": "CERTIFICATION",
+                }
+                for row in certifications
+            ],
+            "publications": [
+                {
+                    "id": str(row["id"]),
+                    "title": row["title"],
+                    "detail": row["publisher_or_venue"] or "",
+                    "dates": row["published_year_month"] or "",
+                    "entity_type": "PUBLICATION",
+                }
+                for row in publications
+            ],
+            "achievements": [
+                {
+                    "id": str(row["id"]),
+                    "title": row["title"],
+                    "detail": row["issuer_or_venue"] or "",
+                    "dates": row["achieved_year_month"] or "",
+                    "entity_type": "ACHIEVEMENT",
+                }
+                for row in achievements
+            ],
+            "custom_sections": [_custom_fact(row, custom_items) for row in custom_sections],
+        }
+
+    async def _fact_rows(
+        self, session: AsyncSession, statement: str, params: Mapping[str, object]
+    ) -> list[dict[str, object]]:
+        result = await session.execute(text(statement), params)
+        return [{str(key): value for key, value in row.items()} for row in result.mappings()]
+
     async def read_canonical(
         self,
         session: AsyncSession,
@@ -1835,6 +2039,128 @@ class ProfileService:
             await self._queue.enqueue(name, *args)
         except Exception:
             _logger.warning("profile.enqueue_failed", job=name)
+
+
+def _plain_document(value: object) -> str:
+    parts: list[str] = []
+
+    def walk(node: object) -> None:
+        if isinstance(node, dict):
+            text_value = node.get("text")
+            if isinstance(text_value, str):
+                parts.append(text_value)
+            content = node.get("content")
+            if isinstance(content, list):
+                for child in content:
+                    walk(child)
+        elif isinstance(node, list):
+            for child in node:
+                walk(child)
+
+    walk(value)
+    return " ".join(part.strip() for part in parts if part.strip())
+
+
+def _location_label(value: object) -> str | None:
+    if not isinstance(value, Mapping):
+        return None
+    parts = [
+        part
+        for part in (value.get("city"), value.get("region"), value.get("country_code"))
+        if isinstance(part, str) and part.strip()
+    ]
+    return ", ".join(parts) if parts else None
+
+
+def _experience_fact(
+    row: Mapping[str, object], highlights: list[dict[str, object]]
+) -> dict[str, object]:
+    chosen = [
+        {"id": str(item["id"]), "text": str(item["highlight_text"])}
+        for item in highlights
+        if str(item["experience_id"]) == str(row["id"])
+    ]
+    end = "Present" if row.get("is_current") is True else _optional_text(row.get("end_year_month"))
+    start = _optional_text(row.get("start_year_month"))
+    dates = f"{start} - {end}".strip(" -") if start or end else ""
+    location = row.get("location_label")
+    return {
+        "id": str(row["id"]),
+        "role_title": row.get("role_title") or "",
+        "organization_name": row.get("organization_name") or "",
+        "detail": location if isinstance(location, str) else "",
+        "dates": dates,
+        "highlights": chosen,
+        "entity_type": "EXPERIENCE",
+    }
+
+
+def _project_fact(
+    row: Mapping[str, object], highlights: list[dict[str, object]]
+) -> dict[str, object]:
+    chosen = [
+        {"id": str(item["id"]), "text": str(item["highlight_text"])}
+        for item in highlights
+        if str(item["project_id"]) == str(row["id"])
+    ]
+    start = _optional_text(row.get("start_year_month"))
+    end = _optional_text(row.get("end_year_month"))
+    role = row.get("role_or_contribution")
+    return {
+        "id": str(row["id"]),
+        "title": row.get("title") or "",
+        "detail": role if isinstance(role, str) else "",
+        "dates": f"{start} - {end}".strip(" -") if start or end else "",
+        "highlights": chosen,
+        "entity_type": "PROJECT",
+    }
+
+
+def _education_fact(row: Mapping[str, object]) -> dict[str, object]:
+    field = row.get("field_of_study")
+    credential = row.get("credential_type")
+    detail = " ".join(
+        part
+        for part in (
+            credential if isinstance(credential, str) else "",
+            field if isinstance(field, str) else "",
+        )
+        if part
+    )
+    start = _optional_text(row.get("start_year_month"))
+    end = _optional_text(row.get("end_year_month"))
+    return {
+        "id": str(row["id"]),
+        "institution_name": row.get("institution_name") or "",
+        "title": row.get("credential_type") or "",
+        "detail": detail,
+        "dates": f"{start} - {end}".strip(" -") if start or end else "",
+        "entity_type": "EDUCATION",
+    }
+
+
+def _custom_fact(row: Mapping[str, object], items: list[dict[str, object]]) -> dict[str, object]:
+    lines = []
+    for item in items:
+        if str(item["custom_section_id"]) != str(row["id"]):
+            continue
+        title = item.get("item_title")
+        subtitle = item.get("item_subtitle")
+        text_value = title if isinstance(title, str) else ""
+        if isinstance(subtitle, str) and subtitle:
+            text_value = f"{text_value} - {subtitle}" if text_value else subtitle
+        if text_value:
+            lines.append(text_value)
+    return {
+        "id": str(row["id"]),
+        "title": row.get("section_title") or "",
+        "detail": "; ".join(lines),
+        "entity_type": "CUSTOM_SECTION",
+    }
+
+
+def _optional_text(value: object) -> str:
+    return value if isinstance(value, str) else ""
 
 
 def _canonical_text(raw: object, *, document: bool) -> str:
