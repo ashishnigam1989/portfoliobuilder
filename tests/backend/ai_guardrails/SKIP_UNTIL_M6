@@ -1,0 +1,3 @@
+M0 skip marker for the AI guardrail suite.
+Remove this file in M6 when API-AI-01 and API-AI-02 tests are added.
+Do not delete tests to force a skip.

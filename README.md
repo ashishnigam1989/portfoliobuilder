@@ -34,7 +34,8 @@ User (Authenticated Identity)
 All architectural commitments are formally recorded in [`docs/00-project-management/01-Architecture-Decision-Log.md`](docs/00-project-management/01-Architecture-Decision-Log.md):
 
 - **Modular Monolith Starting Architecture (`ADR-001`):** Deployed initially as a single modular monolith with strict internal boundaries (`Identity`, `Authorization`, `Workspace`, `Organization`, `Profile`, `Portfolio`, `CMS`, `Templates`, `Publishing`, `Resume`, `AI`, `Media`, `Billing`, `Analytics`, `Admin`, `Audit`) rather than premature microservices.
-- **Greenfield Baseline (`ADR-002`):** Initialized cleanly as a greenfield SaaS repository in `ashishnigam1989/portfoliobuilder` (skipping legacy intern CMS code by Engineering Lead decision on 2026-12-19). Application technology stack remains intentionally `Open` until Phase 3 Architecture Design approval.
+- **Greenfield Baseline (`ADR-002`):** Initialized cleanly as a greenfield SaaS repository in `ashishnigam1989/portfoliobuilder` (skipping legacy intern CMS code by Engineering Lead decision on 2026-12-19).
+- **Confirmed Stack (`ADR-007`..`ADR-011`):** `Next.js` and `FastAPI` with `PostgreSQL`, `Redis`, and `ARQ`. Local commands are in [`docs/08-development-setup/01-Local-Development-Setup.md`](docs/08-development-setup/01-Local-Development-Setup.md).
 - **Server-Side Workspace Isolation (`ADR-003`):** `Workspace` is the mandatory ownership and authorization boundary enforced server-side across every API, database query, background job, media asset, and AI request.
 - **Source-of-Truth Separation (`ADR-004`):** `Professional Profile` holds canonical structured career facts; `Portfolio` and `Resume` are independent, configurable, versioned presentations of those facts.
 - **Safe Day-One AI Assistance (`ADR-005`):** AI capabilities operate behind a provider-agnostic service abstraction. Every AI output is presented strictly as a suggestion (`Reject`, `Edit`, or `Approve`), never silently overwrites user data, and never fabricates qualifications, experience, or achievements.
@@ -66,22 +67,30 @@ portfoliobuilder/
 │   ├── 12-deployment/                 # Phase 12: Production infrastructure, DNS/TLS & release runbooks
 │   ├── 13-operations/                 # Phase 13: Monitoring, SLOs, incident response & quota tuning
 │   └── 14-handover/                   # Phase 14: Contributor onboarding & system handover package
-├── src/                               # Application source code (populated in Phase 8+ after stack approval)
-├── tests/                             # Automated test suites (populated in Phase 8+)
-├── infrastructure/                    # IaC, deployment & environment configs (populated in Phase 8+)
-└── scripts/                           # Developer & automation scripts (populated in Phase 8+)
+├── src/                               # Next.js App Router shell and FastAPI modular monolith
+├── tests/                             # Backend and frontend tests, including health and host classification
+├── infrastructure/                    # Local Compose data plane and api/web Dockerfiles
+└── scripts/                           # OpenAPI export, role bootstrap, boundary and secret checks
 ```
 
 ---
 
 ## Current Project Status
 
-| Phase | Milestone | Status |
-|---|---|---|
-| **Phase 0** | Project Initiation (Governance, Rules, ADRs, Docs Hierarchy) | **Complete (Pending PR Review)** |
-| **Phase 1** | Existing System Analysis | **Closed as Greenfield Baseline (`ADR-002`)** |
-| **Phase 2** | Product Discovery & Requirements (`docs/02-product-requirements/`) | **Next Gated Phase** |
-| **Phases 3-14** | Architecture, DB, API, UX, Setup, Implementation, QA, UAT, Launch | **Pending Sequential Phase Gates** |
+Phase status lives in [`docs/00-project-management/02-Delivery-Roadmap-and-Gates.md`](docs/00-project-management/02-Delivery-Roadmap-and-Gates.md). Phases 0-4 are merged. Phases 5-8 are in review. Open questions stay in [`docs/00-project-management/03-Open-Questions-Register.md`](docs/00-project-management/03-Open-Questions-Register.md).
+
+## Local Development
+
+Follow [`docs/08-development-setup/01-Local-Development-Setup.md`](docs/08-development-setup/01-Local-Development-Setup.md).
+
+```bash
+cp .env.example .env
+docker compose --env-file .env -f infrastructure/docker/docker-compose.yml up -d
+cd src/backend && uv sync --all-groups && uv run alembic upgrade head
+uv run uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+`GET /health/live` and `GET /health/ready` are the only HTTP routes. The web shell is `cd src/frontend && npm ci && npm run dev`.
 
 ---
 

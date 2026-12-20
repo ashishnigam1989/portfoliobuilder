@@ -1,0 +1,318 @@
+name: CI
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ruff:
+    name: ruff
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - name: Lint
+        working-directory: src/backend
+        run: uv run ruff check app ../../tests/backend
+
+  mypy:
+    name: mypy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - name: Typecheck
+        working-directory: src/backend
+        run: uv run mypy app
+
+  import-linter:
+    name: import-linter
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - name: Module boundaries
+        run: bash scripts/check-module-boundaries.sh
+
+  eslint-tsc:
+    name: eslint and tsc
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: src/frontend/package-lock.json
+      - name: Install, lint, and typecheck
+        working-directory: src/frontend
+        run: |
+          npm ci
+          npm run lint
+          npm run typecheck
+
+  openapi-drift:
+    name: OpenAPI drift
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: src/frontend/package-lock.json
+      - name: Install frontend tools
+        working-directory: src/frontend
+        run: npm ci
+      - name: Export and compare
+        run: |
+          bash scripts/export-openapi.sh
+          git diff --exit-code -- src/frontend/src/lib/api-client/openapi.json src/frontend/src/lib/api-client/schema.d.ts
+
+  frontend-denylist:
+    name: Frontend denylist
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: FE-BOUNDARY-01
+        run: node scripts/check-frontend-denylist.mjs
+
+  secret-scan:
+    name: Secret scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Scan tracked files
+        run: bash scripts/scan-secrets.sh
+
+  alembic:
+    name: alembic heads
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci_superuser_password
+          POSTGRES_DB: portfoliobuilder
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d portfoliobuilder"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      PGPASSWORD: ci_superuser_password
+      POSTGRES_HOST: localhost
+      POSTGRES_USER: postgres
+      POSTGRES_DB: portfoliobuilder
+      PB_MIGRATOR_PASSWORD: ci_migrator_password
+      PB_APP_RW_PASSWORD: ci_app_password
+      PB_SUPPORT_RO_PASSWORD: ci_support_password
+      MIGRATOR_DATABASE_URL: postgresql+asyncpg://pb_migrator:ci_migrator_password@localhost:5432/portfoliobuilder
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - name: Install psql
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - name: Bootstrap roles and check the single empty head
+        run: |
+          bash scripts/bootstrap-db.sh
+          cd src/backend
+          uv run alembic upgrade head
+          uv run alembic heads
+          uv run alembic check
+          uv run alembic downgrade base
+          uv run alembic upgrade head
+          test "$(uv run alembic heads | grep -c '(head)')" = "1"
+
+  unit:
+    name: Unit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: src/frontend/package-lock.json
+      - name: Backend unit tests
+        working-directory: src/backend
+        run: uv run pytest ../../tests/backend/unit
+      - name: Frontend unit tests
+        working-directory: src/frontend
+        run: |
+          npm ci
+          npm run test:unit
+
+  integration-contract:
+    name: Integration and contract
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci_superuser_password
+          POSTGRES_DB: portfoliobuilder
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d portfoliobuilder"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+      redis:
+        image: redis:7
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      PGPASSWORD: ci_superuser_password
+      POSTGRES_HOST: localhost
+      POSTGRES_USER: postgres
+      POSTGRES_DB: portfoliobuilder
+      PB_MIGRATOR_PASSWORD: ci_migrator_password
+      PB_APP_RW_PASSWORD: ci_app_password
+      PB_SUPPORT_RO_PASSWORD: ci_support_password
+      DATABASE_URL: postgresql+asyncpg://pb_app_rw:ci_app_password@localhost:5432/portfoliobuilder
+      MIGRATOR_DATABASE_URL: postgresql+asyncpg://pb_migrator:ci_migrator_password@localhost:5432/portfoliobuilder
+      REDIS_URL: redis://localhost:6379/0
+      REDIS_QUEUE_URL: redis://localhost:6379/1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - name: Install psql
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - name: Bootstrap, migrate, and test
+        run: |
+          bash scripts/bootstrap-db.sh
+          cd src/backend
+          uv run alembic upgrade head
+          uv run pytest ../../tests/backend/integration ../../tests/backend/contract
+
+  isolation:
+    name: Isolation
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci_superuser_password
+          POSTGRES_DB: portfoliobuilder
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d portfoliobuilder"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      PGPASSWORD: ci_superuser_password
+      POSTGRES_HOST: localhost
+      POSTGRES_USER: postgres
+      POSTGRES_DB: portfoliobuilder
+      PB_MIGRATOR_PASSWORD: ci_migrator_password
+      PB_APP_RW_PASSWORD: ci_app_password
+      PB_SUPPORT_RO_PASSWORD: ci_support_password
+      DATABASE_URL: postgresql+asyncpg://pb_app_rw:ci_app_password@localhost:5432/portfoliobuilder
+      MIGRATOR_DATABASE_URL: postgresql+asyncpg://pb_migrator:ci_migrator_password@localhost:5432/portfoliobuilder
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - name: Install psql
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - name: Bootstrap and test role isolation
+        run: |
+          bash scripts/bootstrap-db.sh
+          cd src/backend
+          uv run alembic upgrade head
+          uv run pytest ../../tests/backend/security_isolation
+
+  ai-guardrails:
+    name: AI guardrails
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - name: Skip marker until M6
+        working-directory: src/backend
+        run: uv run pytest ../../tests/backend/ai_guardrails
+
+  publishing-visibility:
+    name: Publishing visibility
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - name: Skip marker until M4
+        working-directory: src/backend
+        run: uv run pytest ../../tests/backend/publishing_visibility
+
+  playwright-smoke:
+    name: Playwright smoke
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: src/frontend/package-lock.json
+      - name: Install, build, and smoke
+        working-directory: src/frontend
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          npm run build
+          npm run test:e2e
+
+  docker-build:
+    name: Docker images
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Web image has no data or provider build args
+        run: |
+          if grep -E '^ARG .*(DATABASE_URL|REDIS|OPENAI|ANTHROPIC|STRIPE|RAZORPAY|SECRET)' infrastructure/docker/Dockerfile.web; then
+            echo "Dockerfile.web must not accept database or provider secrets as build args" >&2
+            exit 1
+          fi
+      - name: Build api and web images
+        run: |
+          docker build -f infrastructure/docker/Dockerfile.api src/backend
+          docker build -f infrastructure/docker/Dockerfile.web src/frontend

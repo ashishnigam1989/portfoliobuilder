@@ -1,0 +1,754 @@
+[importlinter]
+root_packages =
+    app
+include_external_packages = True
+
+[importlinter:contract:tier-dag]
+name = Module tiers match DOC-P3-02 Sec. 3
+type = layers
+layers =
+    app.modules.admin
+    app.modules.publishing : app.modules.cms : app.modules.portfolio : app.modules.resume : app.modules.ai : app.modules.analytics
+    app.modules.profile : app.modules.templates : app.modules.media
+    app.modules.authorization : app.modules.workspace : app.modules.organization : app.modules.identity : app.modules.billing
+    app.modules.audit
+    app.core
+
+[importlinter:contract:inside-audit]
+name = audit keeps api, infrastructure, application, and domain layered
+type = layers
+layers =
+    app.modules.audit.api | app.modules.audit.infrastructure
+    app.modules.audit.application
+    app.modules.audit.domain
+
+[importlinter:contract:edges-audit]
+name = audit only imports the DOC-P3-02 direct edges
+type = forbidden
+source_modules =
+    app.modules.audit
+forbidden_modules =
+    app.modules.identity
+    app.modules.authorization
+    app.modules.workspace
+    app.modules.organization
+    app.modules.profile
+    app.modules.portfolio
+    app.modules.cms
+    app.modules.templates
+    app.modules.publishing
+    app.modules.resume
+    app.modules.ai
+    app.modules.media
+    app.modules.billing
+    app.modules.analytics
+    app.modules.admin
+allow_indirect_imports = true
+
+[importlinter:contract:inside-identity]
+name = identity keeps api, infrastructure, application, and domain layered
+type = layers
+layers =
+    app.modules.identity.api | app.modules.identity.infrastructure
+    app.modules.identity.application
+    app.modules.identity.domain
+
+[importlinter:contract:edges-identity]
+name = identity only imports the DOC-P3-02 direct edges
+type = forbidden
+source_modules =
+    app.modules.identity
+forbidden_modules =
+    app.modules.audit.infrastructure
+    app.modules.audit.api
+    app.modules.audit.domain
+    app.modules.authorization
+    app.modules.workspace
+    app.modules.organization
+    app.modules.profile
+    app.modules.portfolio
+    app.modules.cms
+    app.modules.templates
+    app.modules.publishing
+    app.modules.resume
+    app.modules.ai
+    app.modules.media
+    app.modules.billing
+    app.modules.analytics
+    app.modules.admin
+allow_indirect_imports = true
+
+[importlinter:contract:inside-authorization]
+name = authorization keeps api, infrastructure, application, and domain layered
+type = layers
+layers =
+    app.modules.authorization.api | app.modules.authorization.infrastructure
+    app.modules.authorization.application
+    app.modules.authorization.domain
+
+[importlinter:contract:edges-authorization]
+name = authorization only imports the DOC-P3-02 direct edges
+type = forbidden
+source_modules =
+    app.modules.authorization
+forbidden_modules =
+    app.modules.audit.infrastructure
+    app.modules.audit.api
+    app.modules.audit.domain
+    app.modules.identity.infrastructure
+    app.modules.identity.api
+    app.modules.identity.domain
+    app.modules.workspace.infrastructure
+    app.modules.workspace.api
+    app.modules.workspace.domain
+    app.modules.organization.infrastructure
+    app.modules.organization.api
+    app.modules.organization.domain
+    app.modules.profile
+    app.modules.portfolio
+    app.modules.cms
+    app.modules.templates
+    app.modules.publishing
+    app.modules.resume
+    app.modules.ai
+    app.modules.media
+    app.modules.billing
+    app.modules.analytics
+    app.modules.admin
+allow_indirect_imports = true
+
+[importlinter:contract:inside-workspace]
+name = workspace keeps api, infrastructure, application, and domain layered
+type = layers
+layers =
+    app.modules.workspace.api | app.modules.workspace.infrastructure
+    app.modules.workspace.application
+    app.modules.workspace.domain
+
+[importlinter:contract:edges-workspace]
+name = workspace only imports the DOC-P3-02 direct edges
+type = forbidden
+source_modules =
+    app.modules.workspace
+forbidden_modules =
+    app.modules.audit.infrastructure
+    app.modules.audit.api
+    app.modules.audit.domain
+    app.modules.identity.infrastructure
+    app.modules.identity.api
+    app.modules.identity.domain
+    app.modules.authorization
+    app.modules.organization
+    app.modules.profile
+    app.modules.portfolio
+    app.modules.cms
+    app.modules.templates
+    app.modules.publishing
+    app.modules.resume
+    app.modules.ai
+    app.modules.media
+    app.modules.billing
+    app.modules.analytics
+    app.modules.admin
+allow_indirect_imports = true
+
+[importlinter:contract:inside-organization]
+name = organization keeps api, infrastructure, application, and domain layered
+type = layers
+layers =
+    app.modules.organization.api | app.modules.organization.infrastructure
+    app.modules.organization.application
+    app.modules.organization.domain
+
+[importlinter:contract:edges-organization]
+name = organization only imports the DOC-P3-02 direct edges
+type = forbidden
+source_modules =
+    app.modules.organization
+forbidden_modules =
+    app.modules.audit.infrastructure
+    app.modules.audit.api
+    app.modules.audit.domain
+    app.modules.identity.infrastructure
+    app.modules.identity.api
+    app.modules.identity.domain
+    app.modules.authorization
+    app.modules.workspace.infrastructure
+    app.modules.workspace.api
+    app.modules.workspace.domain
+    app.modules.profile
+    app.modules.portfolio
+    app.modules.cms
+    app.modules.templates
+    app.modules.publishing
+    app.modules.resume
+    app.modules.ai
+    app.modules.media
+    app.modules.billing
+    app.modules.analytics
+    app.modules.admin
+allow_indirect_imports = true
+
+[importlinter:contract:inside-profile]
+name = profile keeps api, infrastructure, application, and domain layered
+type = layers
+layers =
+    app.modules.profile.api | app.modules.profile.infrastructure
+    app.modules.profile.application
+    app.modules.profile.domain
+
+[importlinter:contract:edges-profile]
+name = profile only imports the DOC-P3-02 direct edges
+type = forbidden
+source_modules =
+    app.modules.profile
+forbidden_modules =
+    app.modules.audit.infrastructure
+    app.modules.audit.api
+    app.modules.audit.domain
+    app.modules.identity
+    app.modules.authorization
+    app.modules.workspace.infrastructure
+    app.modules.workspace.api
+    app.modules.workspace.domain
+    app.modules.organization
+    app.modules.portfolio
+    app.modules.cms
+    app.modules.templates
+    app.modules.publishing
+    app.modules.resume
+    app.modules.ai
+    app.modules.media.infrastructure
+    app.modules.media.api
+    app.modules.media.domain
+    app.modules.billing
+    app.modules.analytics
+    app.modules.admin
+allow_indirect_imports = true
+
+[importlinter:contract:inside-portfolio]
+name = portfolio keeps api, infrastructure, application, and domain layered
+type = layers
+layers =
+    app.modules.portfolio.api | app.modules.portfolio.infrastructure
+    app.modules.portfolio.application
+    app.modules.portfolio.domain
+
+[importlinter:contract:edges-portfolio]
+name = portfolio only imports the DOC-P3-02 direct edges
+type = forbidden
+source_modules =
+    app.modules.portfolio
+forbidden_modules =
+    app.modules.audit.infrastructure
+    app.modules.audit.api
+    app.modules.audit.domain
+    app.modules.identity
+    app.modules.authorization
+    app.modules.workspace
+    app.modules.organization
+    app.modules.profile.infrastructure
+    app.modules.profile.api
+    app.modules.profile.domain
+    app.modules.cms
+    app.modules.templates.infrastructure
+    app.modules.templates.api
+    app.modules.templates.domain
+    app.modules.publishing
+    app.modules.resume
+    app.modules.ai
+    app.modules.media.infrastructure
+    app.modules.media.api
+    app.modules.media.domain
+    app.modules.billing.infrastructure
+    app.modules.billing.api
+    app.modules.billing.domain
+    app.modules.analytics
+    app.modules.admin
+allow_indirect_imports = true
+
+[importlinter:contract:inside-cms]
+name = cms keeps api, infrastructure, application, and domain layered
+type = layers
+layers =
+    app.modules.cms.api | app.modules.cms.infrastructure
+    app.modules.cms.application
+    app.modules.cms.domain
+
+[importlinter:contract:edges-cms]
+name = cms only imports the DOC-P3-02 direct edges
+type = forbidden
+source_modules =
+    app.modules.cms
+forbidden_modules =
+    app.modules.audit
+    app.modules.identity
+    app.modules.authorization
+    app.modules.workspace
+    app.modules.organization
+    app.modules.profile.infrastructure
+    app.modules.profile.api
+    app.modules.profile.domain
+    app.modules.portfolio.infrastructure
+    app.modules.portfolio.api
+    app.modules.portfolio.domain
+    app.modules.templates
+    app.modules.publishing
+    app.modules.resume.infrastructure
+    app.modules.resume.api
+    app.modules.resume.domain
+    app.modules.ai.infrastructure
+    app.modules.ai.api
+    app.modules.ai.domain
+    app.modules.media
+    app.modules.billing
+    app.modules.analytics
+    app.modules.admin
+allow_indirect_imports = true
+
+[importlinter:contract:inside-templates]
+name = templates keeps api, infrastructure, application, and domain layered
+type = layers
+layers =
+    app.modules.templates.api | app.modules.templates.infrastructure
+    app.modules.templates.application
+    app.modules.templates.domain
+
+[importlinter:contract:edges-templates]
+name = templates only imports the DOC-P3-02 direct edges
+type = forbidden
+source_modules =
+    app.modules.templates
+forbidden_modules =
+    app.modules.audit
+    app.modules.identity
+    app.modules.authorization
+    app.modules.workspace
+    app.modules.organization
+    app.modules.profile
+    app.modules.portfolio
+    app.modules.cms
+    app.modules.publishing
+    app.modules.resume
+    app.modules.ai
+    app.modules.media
+    app.modules.billing
+    app.modules.analytics
+    app.modules.admin
+allow_indirect_imports = true
+
+[importlinter:contract:inside-publishing]
+name = publishing keeps api, infrastructure, application, and domain layered
+type = layers
+layers =
+    app.modules.publishing.api | app.modules.publishing.infrastructure
+    app.modules.publishing.application
+    app.modules.publishing.domain
+
+[importlinter:contract:edges-publishing]
+name = publishing only imports the DOC-P3-02 direct edges
+type = forbidden
+source_modules =
+    app.modules.publishing
+forbidden_modules =
+    app.modules.audit.infrastructure
+    app.modules.audit.api
+    app.modules.audit.domain
+    app.modules.identity
+    app.modules.authorization
+    app.modules.workspace
+    app.modules.organization
+    app.modules.profile.infrastructure
+    app.modules.profile.api
+    app.modules.profile.domain
+    app.modules.portfolio.infrastructure
+    app.modules.portfolio.api
+    app.modules.portfolio.domain
+    app.modules.cms
+    app.modules.templates.infrastructure
+    app.modules.templates.api
+    app.modules.templates.domain
+    app.modules.resume
+    app.modules.ai
+    app.modules.media.infrastructure
+    app.modules.media.api
+    app.modules.media.domain
+    app.modules.billing.infrastructure
+    app.modules.billing.api
+    app.modules.billing.domain
+    app.modules.analytics
+    app.modules.admin
+allow_indirect_imports = true
+
+[importlinter:contract:inside-resume]
+name = resume keeps api, infrastructure, application, and domain layered
+type = layers
+layers =
+    app.modules.resume.api | app.modules.resume.infrastructure
+    app.modules.resume.application
+    app.modules.resume.domain
+
+[importlinter:contract:edges-resume]
+name = resume only imports the DOC-P3-02 direct edges
+type = forbidden
+source_modules =
+    app.modules.resume
+forbidden_modules =
+    app.modules.audit.infrastructure
+    app.modules.audit.api
+    app.modules.audit.domain
+    app.modules.identity
+    app.modules.authorization
+    app.modules.workspace
+    app.modules.organization
+    app.modules.profile.infrastructure
+    app.modules.profile.api
+    app.modules.profile.domain
+    app.modules.portfolio
+    app.modules.cms
+    app.modules.templates.infrastructure
+    app.modules.templates.api
+    app.modules.templates.domain
+    app.modules.publishing
+    app.modules.ai
+    app.modules.media.infrastructure
+    app.modules.media.api
+    app.modules.media.domain
+    app.modules.billing.infrastructure
+    app.modules.billing.api
+    app.modules.billing.domain
+    app.modules.analytics
+    app.modules.admin
+allow_indirect_imports = true
+
+[importlinter:contract:inside-ai]
+name = ai keeps api, infrastructure, application, and domain layered
+type = layers
+layers =
+    app.modules.ai.api | app.modules.ai.infrastructure
+    app.modules.ai.application
+    app.modules.ai.domain
+
+[importlinter:contract:edges-ai]
+name = ai only imports the DOC-P3-02 direct edges
+type = forbidden
+source_modules =
+    app.modules.ai
+forbidden_modules =
+    app.modules.audit.infrastructure
+    app.modules.audit.api
+    app.modules.audit.domain
+    app.modules.identity
+    app.modules.authorization
+    app.modules.workspace
+    app.modules.organization
+    app.modules.profile.infrastructure
+    app.modules.profile.api
+    app.modules.profile.domain
+    app.modules.portfolio.infrastructure
+    app.modules.portfolio.api
+    app.modules.portfolio.domain
+    app.modules.cms
+    app.modules.templates
+    app.modules.publishing
+    app.modules.resume.infrastructure
+    app.modules.resume.api
+    app.modules.resume.domain
+    app.modules.media
+    app.modules.billing.infrastructure
+    app.modules.billing.api
+    app.modules.billing.domain
+    app.modules.analytics
+    app.modules.admin
+allow_indirect_imports = true
+
+[importlinter:contract:inside-media]
+name = media keeps api, infrastructure, application, and domain layered
+type = layers
+layers =
+    app.modules.media.api | app.modules.media.infrastructure
+    app.modules.media.application
+    app.modules.media.domain
+
+[importlinter:contract:edges-media]
+name = media only imports the DOC-P3-02 direct edges
+type = forbidden
+source_modules =
+    app.modules.media
+forbidden_modules =
+    app.modules.audit.infrastructure
+    app.modules.audit.api
+    app.modules.audit.domain
+    app.modules.identity
+    app.modules.authorization
+    app.modules.workspace.infrastructure
+    app.modules.workspace.api
+    app.modules.workspace.domain
+    app.modules.organization
+    app.modules.profile
+    app.modules.portfolio
+    app.modules.cms
+    app.modules.templates
+    app.modules.publishing
+    app.modules.resume
+    app.modules.ai
+    app.modules.billing.infrastructure
+    app.modules.billing.api
+    app.modules.billing.domain
+    app.modules.analytics
+    app.modules.admin
+allow_indirect_imports = true
+
+[importlinter:contract:inside-billing]
+name = billing keeps api, infrastructure, application, and domain layered
+type = layers
+layers =
+    app.modules.billing.api | app.modules.billing.infrastructure
+    app.modules.billing.application
+    app.modules.billing.domain
+
+[importlinter:contract:edges-billing]
+name = billing only imports the DOC-P3-02 direct edges
+type = forbidden
+source_modules =
+    app.modules.billing
+forbidden_modules =
+    app.modules.audit.infrastructure
+    app.modules.audit.api
+    app.modules.audit.domain
+    app.modules.identity
+    app.modules.authorization
+    app.modules.workspace.infrastructure
+    app.modules.workspace.api
+    app.modules.workspace.domain
+    app.modules.organization.infrastructure
+    app.modules.organization.api
+    app.modules.organization.domain
+    app.modules.profile
+    app.modules.portfolio
+    app.modules.cms
+    app.modules.templates
+    app.modules.publishing
+    app.modules.resume
+    app.modules.ai
+    app.modules.media
+    app.modules.analytics
+    app.modules.admin
+allow_indirect_imports = true
+
+[importlinter:contract:inside-analytics]
+name = analytics keeps api, infrastructure, application, and domain layered
+type = layers
+layers =
+    app.modules.analytics.api | app.modules.analytics.infrastructure
+    app.modules.analytics.application
+    app.modules.analytics.domain
+
+[importlinter:contract:edges-analytics]
+name = analytics only imports the DOC-P3-02 direct edges
+type = forbidden
+source_modules =
+    app.modules.analytics
+forbidden_modules =
+    app.modules.audit
+    app.modules.identity
+    app.modules.authorization
+    app.modules.workspace.infrastructure
+    app.modules.workspace.api
+    app.modules.workspace.domain
+    app.modules.organization
+    app.modules.profile
+    app.modules.portfolio
+    app.modules.cms
+    app.modules.templates
+    app.modules.publishing.infrastructure
+    app.modules.publishing.api
+    app.modules.publishing.domain
+    app.modules.resume
+    app.modules.ai
+    app.modules.media
+    app.modules.billing
+    app.modules.admin
+allow_indirect_imports = true
+
+[importlinter:contract:inside-admin]
+name = admin keeps api, infrastructure, application, and domain layered
+type = layers
+layers =
+    app.modules.admin.api | app.modules.admin.infrastructure
+    app.modules.admin.application
+    app.modules.admin.domain
+
+[importlinter:contract:edges-admin]
+name = admin only imports the DOC-P3-02 direct edges
+type = forbidden
+source_modules =
+    app.modules.admin
+forbidden_modules =
+    app.modules.audit.infrastructure
+    app.modules.audit.api
+    app.modules.audit.domain
+    app.modules.identity
+    app.modules.authorization.infrastructure
+    app.modules.authorization.api
+    app.modules.authorization.domain
+    app.modules.workspace.infrastructure
+    app.modules.workspace.api
+    app.modules.workspace.domain
+    app.modules.organization
+    app.modules.profile
+    app.modules.portfolio
+    app.modules.cms
+    app.modules.templates.infrastructure
+    app.modules.templates.api
+    app.modules.templates.domain
+    app.modules.publishing.infrastructure
+    app.modules.publishing.api
+    app.modules.publishing.domain
+    app.modules.resume
+    app.modules.ai
+    app.modules.media
+    app.modules.billing
+    app.modules.analytics
+allow_indirect_imports = true
+
+[importlinter:contract:domain-purity]
+name = Domain layers stay free of frameworks and vendor SDKs
+type = forbidden
+source_modules =
+    app.modules.audit.domain
+    app.modules.identity.domain
+    app.modules.authorization.domain
+    app.modules.workspace.domain
+    app.modules.organization.domain
+    app.modules.profile.domain
+    app.modules.portfolio.domain
+    app.modules.cms.domain
+    app.modules.templates.domain
+    app.modules.publishing.domain
+    app.modules.resume.domain
+    app.modules.ai.domain
+    app.modules.media.domain
+    app.modules.billing.domain
+    app.modules.analytics.domain
+    app.modules.admin.domain
+forbidden_modules =
+    fastapi
+    starlette
+    sqlalchemy
+    redis
+    arq
+    httpx
+    asyncpg
+    alembic
+    opentelemetry
+    app.core
+allow_indirect_imports = true
+
+[importlinter:contract:api-thin]
+name = HTTP routers do not import SQLAlchemy or infrastructure
+type = forbidden
+source_modules =
+    app.modules.audit.api
+    app.modules.identity.api
+    app.modules.authorization.api
+    app.modules.workspace.api
+    app.modules.organization.api
+    app.modules.profile.api
+    app.modules.portfolio.api
+    app.modules.cms.api
+    app.modules.templates.api
+    app.modules.publishing.api
+    app.modules.resume.api
+    app.modules.ai.api
+    app.modules.media.api
+    app.modules.billing.api
+    app.modules.analytics.api
+    app.modules.admin.api
+forbidden_modules =
+    sqlalchemy
+    app.modules.audit.infrastructure
+    app.modules.identity.infrastructure
+    app.modules.authorization.infrastructure
+    app.modules.workspace.infrastructure
+    app.modules.organization.infrastructure
+    app.modules.profile.infrastructure
+    app.modules.portfolio.infrastructure
+    app.modules.cms.infrastructure
+    app.modules.templates.infrastructure
+    app.modules.publishing.infrastructure
+    app.modules.resume.infrastructure
+    app.modules.ai.infrastructure
+    app.modules.media.infrastructure
+    app.modules.billing.infrastructure
+    app.modules.analytics.infrastructure
+    app.modules.admin.infrastructure
+allow_indirect_imports = true
+
+[importlinter:contract:worker-facades]
+name = Worker imports application facades only
+type = forbidden
+source_modules =
+    app.worker
+forbidden_modules =
+    app.modules
+allow_indirect_imports = true
+allowed_imports =
+    app.worker -> app.modules.audit.application
+    app.worker.tasks -> app.modules.audit.application
+    app.worker.settings -> app.modules.audit.application
+    app.worker -> app.modules.identity.application
+    app.worker.tasks -> app.modules.identity.application
+    app.worker.settings -> app.modules.identity.application
+    app.worker -> app.modules.authorization.application
+    app.worker.tasks -> app.modules.authorization.application
+    app.worker.settings -> app.modules.authorization.application
+    app.worker -> app.modules.workspace.application
+    app.worker.tasks -> app.modules.workspace.application
+    app.worker.settings -> app.modules.workspace.application
+    app.worker -> app.modules.organization.application
+    app.worker.tasks -> app.modules.organization.application
+    app.worker.settings -> app.modules.organization.application
+    app.worker -> app.modules.profile.application
+    app.worker.tasks -> app.modules.profile.application
+    app.worker.settings -> app.modules.profile.application
+    app.worker -> app.modules.portfolio.application
+    app.worker.tasks -> app.modules.portfolio.application
+    app.worker.settings -> app.modules.portfolio.application
+    app.worker -> app.modules.cms.application
+    app.worker.tasks -> app.modules.cms.application
+    app.worker.settings -> app.modules.cms.application
+    app.worker -> app.modules.templates.application
+    app.worker.tasks -> app.modules.templates.application
+    app.worker.settings -> app.modules.templates.application
+    app.worker -> app.modules.publishing.application
+    app.worker.tasks -> app.modules.publishing.application
+    app.worker.settings -> app.modules.publishing.application
+    app.worker -> app.modules.resume.application
+    app.worker.tasks -> app.modules.resume.application
+    app.worker.settings -> app.modules.resume.application
+    app.worker -> app.modules.ai.application
+    app.worker.tasks -> app.modules.ai.application
+    app.worker.settings -> app.modules.ai.application
+    app.worker -> app.modules.media.application
+    app.worker.tasks -> app.modules.media.application
+    app.worker.settings -> app.modules.media.application
+    app.worker -> app.modules.billing.application
+    app.worker.tasks -> app.modules.billing.application
+    app.worker.settings -> app.modules.billing.application
+    app.worker -> app.modules.analytics.application
+    app.worker.tasks -> app.modules.analytics.application
+    app.worker.settings -> app.modules.analytics.application
+    app.worker -> app.modules.admin.application
+    app.worker.tasks -> app.modules.admin.application
+    app.worker.settings -> app.modules.admin.application
+
+[importlinter:contract:modules-do-not-import-worker]
+name = Domain modules do not import the worker process
+type = forbidden
+source_modules =
+    app.modules
+    app.core
+forbidden_modules =
+    app.worker
+allow_indirect_imports = true
