@@ -16,7 +16,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from app.core.config import Settings
 from app.core.problems import Problem
 from app.core.rls import apply_tenant
-from app.core.tokens import uuid7
+from app.core.tokens import sha256_hex, uuid7
 from app.modules.audit.application.service import AuditLogWriter
 from app.modules.profile.application.catalog import (
     COLLECTIONS,
@@ -51,6 +51,29 @@ _CAREER = frozenset(
         "OTHER",
     }
 )
+_SLOT_SOURCES: tuple[tuple[str, str, str, str], ...] = (
+    ("EXPERIENCE", "profile_experiences", "role_title", "EXPERIENCE"),
+    ("PROJECTS", "profile_projects", "title", "PROJECT"),
+    ("SKILLS", "profile_skills", "name", "SKILL"),
+    ("EDUCATION", "profile_educations", "institution_name", "EDUCATION"),
+    ("CERTIFICATIONS", "profile_certifications", "name", "CERTIFICATION"),
+    ("PUBLICATIONS", "profile_publications", "title", "PUBLICATION"),
+    ("ACHIEVEMENTS", "profile_achievements", "title", "ACHIEVEMENT"),
+    ("SERVICES", "profile_services", "service_title", "SERVICE"),
+    ("TESTIMONIALS", "profile_testimonials", "quote_text", "TESTIMONIAL"),
+    ("CUSTOM", "profile_custom_sections", "section_title", "CUSTOM_SECTION"),
+)
+_PROMOTABLE: dict[tuple[str, str], tuple[str, str, bool]] = {
+    ("PROFILE", "headline"): ("professional_profiles", "headline", False),
+    ("PROFILE", "summary"): ("professional_profiles", "summary_ast", True),
+}
+_PROMOTABLE.update(
+    {
+        (entity_type, column): (table, column, False)
+        for _slot, table, column, entity_type in _SLOT_SOURCES
+    }
+)
+
 _IMPORT_WARNING = {
     "schema_version": 1,
     "warnings": [
@@ -326,6 +349,228 @@ class ProfileService:
                 "completeness_breakdown_jsonb": breakdown,
                 "profile_version": version,
             }
+
+    async def dashboard_summary(self, user_id: UUID, workspace_id: UUID) -> dict[str, object]:
+        await self._owner(user_id, workspace_id, write=False)
+        async with self._tenant(user_id, workspace_id) as session:
+            profile = await self._profile_row(session, workspace_id)
+            profile_id = UUID(str(profile["id"]))
+            score, breakdown, _version = await self._write_score(
+                session, workspace_id, profile_id, bump=False
+            )
+            actions: list[dict[str, object]] = []
+            sections = breakdown.get("sections")
+            if isinstance(sections, list):
+                for section in sections:
+                    if (
+                        not isinstance(section, dict)
+                        or section.get("present")
+                        or not section.get("hint")
+                    ):
+                        continue
+                    key = str(section.get("key"))
+                    actions.append(
+                        {
+                            "action_code": f"ADD_{key.upper()}",
+                            "section_key": key,
+                            "label": section.get("hint"),
+                        }
+                    )
+                    if len(actions) == 3:
+                        break
+            return {
+                "profile_id": str(profile["id"]),
+                "full_name": profile["full_name"],
+                "headline": profile["headline"],
+                "career_stage": profile["career_stage"],
+                "completeness_score": score,
+                "next_recommended_actions": actions,
+                "updated_at": profile["updated_at"],
+            }
+
+    async def slot_items(self, session: AsyncSession, workspace_id: UUID) -> dict[str, object]:
+        profile = await self._profile_row(session, workspace_id)
+        profile_id = UUID(str(profile["id"]))
+        slots: dict[str, list[dict[str, object]]] = {}
+        for slot, table, column, entity_type in _SLOT_SOURCES:
+            rows = (
+                (
+                    await session.execute(
+                        text(
+                            f"""
+                            SELECT id, {_sql_name(column)} AS label, sort_order
+                            FROM {_sql_name(table)}
+                            WHERE workspace_id = :workspace_id AND profile_id = :profile_id
+                            ORDER BY sort_order, id
+                            """
+                        ),
+                        {"workspace_id": workspace_id, "profile_id": profile_id},
+                    )
+                )
+                .mappings()
+                .all()
+            )
+            slots[slot] = [
+                {
+                    "id": str(row["id"]),
+                    "label": row["label"],
+                    "entity_type": entity_type,
+                    "sort_order": row["sort_order"],
+                }
+                for row in rows
+            ]
+        return {"profile": profile, "slots": slots}
+
+    async def read_canonical(
+        self,
+        session: AsyncSession,
+        workspace_id: UUID,
+        *,
+        target_entity_type: str,
+        target_entity_id: UUID | None,
+        field_key: str,
+    ) -> dict[str, object]:
+        spec = _PROMOTABLE.get((target_entity_type, field_key))
+        if spec is None:
+            raise Problem(
+                422,
+                "VALIDATION_ERROR",
+                "Validation failed",
+                "That field cannot be overridden or promoted.",
+            )
+        table, column, is_document = spec
+        profile = await self._profile_row(session, workspace_id)
+        profile_id = UUID(str(profile["id"]))
+        if target_entity_type == "PROFILE":
+            raw = profile["summary_ast"] if is_document else profile["headline"]
+        else:
+            if target_entity_id is None:
+                raise Problem(
+                    422,
+                    "VALIDATION_ERROR",
+                    "Validation failed",
+                    "That override needs a profile item id.",
+                )
+            found = await self._mapping(
+                session,
+                f"""
+                SELECT {_sql_name(column)} AS value
+                FROM {_sql_name(table)}
+                WHERE workspace_id = :workspace_id AND profile_id = :profile_id AND id = :id
+                """,
+                {
+                    "workspace_id": workspace_id,
+                    "profile_id": profile_id,
+                    "id": target_entity_id,
+                },
+            )
+            if found is None:
+                raise _missing_item()
+            raw = found["value"]
+        rendered = _canonical_text(raw, document=is_document)
+        return {
+            "text": rendered,
+            "sha256": sha256_hex(rendered),
+            "profile_version": _as_int(profile["version"]),
+            "raw": raw if raw is not None else "",
+        }
+
+    async def apply_promoted_field(
+        self,
+        session: AsyncSession,
+        *,
+        user_id: UUID,
+        workspace_id: UUID,
+        target_entity_type: str,
+        target_entity_id: UUID | None,
+        field_key: str,
+        plain_text: str | None,
+        rich_text_ast: dict[str, object] | None,
+        correlation_id: UUID,
+    ) -> dict[str, object]:
+        spec = _PROMOTABLE.get((target_entity_type, field_key))
+        if spec is None:
+            raise Problem(
+                422,
+                "VALIDATION_ERROR",
+                "Validation failed",
+                "That field cannot be promoted.",
+            )
+        table, column, is_document = spec
+        profile = await self._profile_row(session, workspace_id)
+        profile_id = UUID(str(profile["id"]))
+        if is_document:
+            if rich_text_ast is None:
+                raise Problem(
+                    422, "VALIDATION_ERROR", "Validation failed", "Summary text is required."
+                )
+            stored: object = self._rich_text(rich_text_ast, max_bytes=32768, max_chars=8000)
+            rendered = _canonical_text(stored, document=True)
+        else:
+            if plain_text is None or not plain_text.strip():
+                raise Problem(
+                    422, "VALIDATION_ERROR", "Validation failed", "Promoted text is required."
+                )
+            stored = plain_text.strip()
+            if len(stored) > 240:
+                raise Problem(
+                    422, "VALIDATION_ERROR", "Validation failed", "Promoted text is too long."
+                )
+            rendered = stored
+        if target_entity_type == "PROFILE":
+            target_id = profile_id
+            where = "workspace_id = :workspace_id AND id = :id AND is_primary = true"
+        else:
+            if target_entity_id is None:
+                raise Problem(
+                    422,
+                    "VALIDATION_ERROR",
+                    "Validation failed",
+                    "That promotion needs a profile item id.",
+                )
+            target_id = target_entity_id
+            where = "workspace_id = :workspace_id AND profile_id = :profile_id AND id = :id"
+        expression = "CAST(:stored AS jsonb)" if is_document else ":stored"
+        updated = await session.execute(
+            text(
+                f"""
+                UPDATE {_sql_name(table)}
+                SET {_sql_name(column)} = {expression},
+                    version = version + 1,
+                    updated_at = now()
+                WHERE {where}
+                """
+            ),
+            {
+                "stored": json.dumps(stored) if is_document else stored,
+                "workspace_id": workspace_id,
+                "profile_id": profile_id,
+                "id": target_id,
+            },
+        )
+        if updated.rowcount != 1:  # type: ignore[attr-defined]
+            raise _missing_item()
+        if target_entity_type == "PROFILE":
+            await self._write_score(session, workspace_id, profile_id, bump=False)
+        await self._audit.append(
+            session,
+            actor_user_id=user_id,
+            actor_role="WS_OWNER",
+            workspace_id=workspace_id,
+            action_key="profile.promoted_from_portfolio",
+            target_entity_type=target_entity_type.lower(),
+            target_entity_id=str(target_id),
+            correlation_id=correlation_id,
+        )
+        fresh = await self.read_canonical(
+            session,
+            workspace_id,
+            target_entity_type=target_entity_type,
+            target_entity_id=None if target_entity_type == "PROFILE" else target_id,
+            field_key=field_key,
+        )
+        fresh["promoted_text"] = rendered
+        return fresh
 
     async def list_items(
         self, user_id: UUID, workspace_id: UUID, key: str, parent_id: UUID | None = None
@@ -1509,6 +1754,14 @@ class ProfileService:
             await self._queue.enqueue(name, *args)
         except Exception:
             _logger.warning("profile.enqueue_failed", job=name)
+
+
+def _canonical_text(raw: object, *, document: bool) -> str:
+    if document or isinstance(raw, dict):
+        return json.dumps(raw, sort_keys=True, separators=(",", ":"))
+    if raw is None:
+        return ""
+    return str(raw)
 
 
 def _spec(key: str) -> CollectionSpec:

@@ -3,6 +3,10 @@ import { expect, test } from "@playwright/test";
 test("marketing shell renders and links to the other route groups", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Portfolio Builder" })).toBeVisible();
+  await page.goto("/templates");
+  await expect(page.getByRole("heading", { name: "Templates" })).toBeVisible();
+  await expect(page.getByText(/does not close/i)).toBeVisible();
+  await page.goto("/");
   await page.getByRole("link", { name: "Sign in" }).click();
   await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
   await page.goto("/workspaces");
@@ -24,6 +28,12 @@ test("profile and media routes require a session", async ({ page }) => {
 });
 
 test("public site route stays unpublished", async ({ page }) => {
-  await page.goto("/_sites/example");
+  const response = await page.goto("/_sites/example");
+  expect(response?.status()).toBe(404);
   await expect(page.getByRole("heading", { name: "Portfolio unpublished" })).toBeVisible();
+});
+
+test("portfolio studio routes require a session", async ({ page }) => {
+  await page.goto("/workspaces/00000000-0000-7000-8000-000000000001/portfolios");
+  await expect(page).toHaveURL(/\/login\?return=/);
 });

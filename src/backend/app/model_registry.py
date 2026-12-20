@@ -2,18 +2,24 @@
 
 from app.modules.audit.infrastructure import orm as audit_orm
 from app.modules.billing.infrastructure import orm as billing_orm
+from app.modules.cms.infrastructure import orm as cms_orm
 from app.modules.identity.infrastructure import orm as identity_orm
 from app.modules.media.infrastructure import orm as media_orm
 from app.modules.organization.infrastructure import orm as organization_orm
+from app.modules.portfolio.infrastructure import orm as portfolio_orm
 from app.modules.profile.infrastructure import orm as profile_orm
+from app.modules.templates.infrastructure import orm as templates_orm
 from app.modules.workspace.infrastructure import orm as workspace_orm
 
 __all__ = [
     "audit_orm",
     "billing_orm",
+    "cms_orm",
     "identity_orm",
     "media_orm",
     "organization_orm",
+    "portfolio_orm",
     "profile_orm",
+    "templates_orm",
     "workspace_orm",
 ]

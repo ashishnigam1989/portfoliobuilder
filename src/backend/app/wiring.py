@@ -10,8 +10,11 @@ from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 from app.core.config import Settings
 from app.core.db import build_session_factory
 from app.core.email import LogEmailDeliveryAdapter
+from app.core.problems import Problem
 from app.modules.audit.application.service import AuditLogWriter
+from app.modules.authorization.domain.permissions import permissions_for_role
 from app.modules.billing.application.service import BillingQueryService
+from app.modules.cms.application.service import CmsService
 from app.modules.cms.domain.rich_text import RichTextRejected, sanitize_rich_text
 from app.modules.identity.application.service import (
     IdentityService,
@@ -20,10 +23,17 @@ from app.modules.identity.application.service import (
 )
 from app.modules.media.application.service import MediaService
 from app.modules.organization.application.service import OrganizationService
+from app.modules.portfolio.application.service import PortfolioService
 from app.modules.profile.application.commands import ProfileService
 from app.modules.profile.application.service import ProfileShellService
 from app.modules.profile.domain.documents import NarrativeRejected
-from app.modules.workspace.application.service import JobEnqueuer, WorkspaceService
+from app.modules.templates.application.service import TemplateCatalogService
+from app.modules.templates.application.tokens import (
+    ThemeRejected,
+    compatible_tokens,
+    validate_theme_tokens,
+)
+from app.modules.workspace.application.service import JobEnqueuer, WorkspaceService, WorkspaceView
 
 
 class ArqEnqueuer(JobEnqueuer):
@@ -98,6 +108,49 @@ class WorkspaceDirectoryAdapter:
         ]
 
 
+def role_allows(role: str | None, permission: str) -> bool:
+    if role is None:
+        return False
+    return permission in permissions_for_role(role)
+
+
+class WorkspaceHeaderAdapter:
+    def __init__(self, workspaces: WorkspaceService) -> None:
+        self._workspaces = workspaces
+
+    async def header(self, user_id: object, workspace_id: object) -> dict[str, object]:
+        view: WorkspaceView = await self._workspaces.get(user_id, workspace_id)  # type: ignore[arg-type]
+        return {
+            "id": str(view.id),
+            "slug": view.slug,
+            "display_name": view.display_name,
+            "workspace_kind": view.workspace_kind,
+            "my_role": view.role,
+            "sponsoring_organization": None,
+        }
+
+
+class ThemeTokenAdapter:
+    def validate(self, payload: dict[str, object], schema: dict[str, object]) -> dict[str, object]:
+        try:
+            return validate_theme_tokens(payload, schema)
+        except ThemeRejected as exc:
+            raise Problem(422, exc.code, "Theme tokens rejected", exc.detail) from exc
+
+    def merge(
+        self,
+        current: dict[str, object],
+        defaults: dict[str, object],
+        schema: dict[str, object],
+        *,
+        preserve: bool,
+    ) -> dict[str, object]:
+        try:
+            return compatible_tokens(current, defaults, schema, preserve=preserve)
+        except ThemeRejected as exc:
+            raise Problem(422, exc.code, "Theme tokens rejected", exc.detail) from exc
+
+
 @dataclass
 class Runtime:
     settings: Settings
@@ -109,6 +162,9 @@ class Runtime:
     organization: OrganizationService
     media: MediaService
     profile: ProfileService
+    templates: TemplateCatalogService
+    portfolio: PortfolioService
+    cms: CmsService
 
 
 def build_runtime(settings: Settings, engine: AsyncEngine, redis_cache: Redis) -> Runtime:
@@ -136,6 +192,19 @@ def build_runtime(settings: Settings, engine: AsyncEngine, redis_cache: Redis) -
         sanitize_narrative,
         profiles,
     )
+    templates = TemplateCatalogService(session_factory)
+    portfolio = PortfolioService(
+        session_factory,
+        workspaces,
+        billing,
+        profile,
+        media,
+        audit,
+        role_allows,
+        sanitize_narrative,
+        ThemeTokenAdapter(),
+    )
+    cms = CmsService(session_factory, WorkspaceHeaderAdapter(workspaces), profile, portfolio)
     identity = IdentityService(
         session_factory,
         settings,
@@ -155,4 +224,7 @@ def build_runtime(settings: Settings, engine: AsyncEngine, redis_cache: Redis) -
         organization=OrganizationService(settings),
         media=media,
         profile=profile,
+        templates=templates,
+        portfolio=portfolio,
+        cms=cms,
     )

@@ -39,7 +39,13 @@ def test_metadata_registers_m2_tables() -> None:
     assert "profile_import_stagings" in names
     assert "media_assets" in names
     assert "published_media_pins" in names
-    assert "portfolios" not in names
+    assert "templates" in names
+    assert "template_versions" in names
+    assert "portfolios" in names
+    assert "portfolio_section_configs" in names
+    assert "portfolio_item_selections" in names
+    assert "portfolio_copy_overrides" in names
+    assert "cms_review_comments" in names
 
 
 def test_strict_request_rejects_unknown_fields() -> None:
