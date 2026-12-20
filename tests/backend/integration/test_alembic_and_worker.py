@@ -40,7 +40,7 @@ def test_single_empty_head_round_trips() -> None:
     heads = _alembic("heads")
     assert heads.returncode == 0, heads.stderr
     head_lines = [line for line in heads.stdout.splitlines() if "(head)" in line]
-    assert head_lines == ["0002_m1_tenancy_kernel (head)"]
+    assert head_lines == ["0003_m2_profile_and_media (head)"]
     check = _alembic("check")
     assert check.returncode == 0, check.stdout + check.stderr
     down = _alembic("downgrade", "base")
@@ -49,7 +49,7 @@ def test_single_empty_head_round_trips() -> None:
     assert again.returncode == 0, again.stderr
 
 
-async def test_upgrade_creates_m1_tables_only() -> None:
+async def test_upgrade_creates_m2_profile_and_media_tables() -> None:
     engine = create_async_engine(_require_env("MIGRATOR_DATABASE_URL"))
     try:
         async with engine.connect() as connection:
@@ -67,7 +67,9 @@ async def test_upgrade_creates_m1_tables_only() -> None:
     assert "professional_profiles" in names
     assert "audit_logs" in names
     assert "billing_plans" in names
-    assert "profile_experiences" not in names
+    assert "profile_experiences" in names
+    assert "media_assets" in names
+    assert "portfolios" not in names
 
 
 async def test_worker_executes_noop_health_task() -> None:

@@ -16,7 +16,10 @@ from app.worker.tasks import (
     generate_workspace_export,
     maintain_audit_partitions,
     noop_health_task,
+    parse_staged_resume_import,
+    purge_deleted_media,
     purge_expired_auth_material,
+    validate_and_finalize_media,
 )
 
 
@@ -47,6 +50,9 @@ class WorkerSettings:
         execute_workspace_purge,
         purge_expired_auth_material,
         maintain_audit_partitions,
+        validate_and_finalize_media,
+        purge_deleted_media,
+        parse_staged_resume_import,
     ]
     cron_jobs: ClassVar[list[object]] = [
         cron(purge_expired_auth_material, hour=3, minute=15),

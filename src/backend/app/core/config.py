@@ -47,10 +47,14 @@ class Settings(BaseSettings):
     auth_lockout_seconds: int = 900
     # Proposed grace while OQ-OPS-02 is Open. Configurable, not a legal decision.
     erasure_grace_days: int = 14
-    # OQ-WS-02, OQ-WS-04, and OQ-B2B-04 stay Open. The flags default closed.
+    # OQ-WS-02, OQ-WS-03, OQ-WS-04, OQ-B2B-04, and OQ-PROF-02 stay Open.
     additional_personal_workspaces_enabled: bool = False
+    additional_profiles_enabled: bool = False
     collaborator_invites_enabled: bool = False
     organization_portal_enabled: bool = False
+    profile_import_enabled: bool = False
+    profile_import_ttl_days: int = 7
+    media_storage_dir: str = "/tmp/portfoliobuilder-media"
     # OQ-WS-01 stays Open. An empty list makes every provider unavailable.
     oauth_enabled_providers: str = ""
     allowed_origins: str = "http://localhost:3000,http://127.0.0.1:3000"

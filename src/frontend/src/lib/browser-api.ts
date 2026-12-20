@@ -10,6 +10,10 @@ export function rememberCsrf(token: string | null) {
   csrfToken = token;
 }
 
+export function currentCsrfToken(): string | null {
+  return csrfToken;
+}
+
 export function studioClient() {
   return createClient<paths>({
     baseUrl: "",

@@ -31,9 +31,12 @@ export default function WorkspaceDashboardPage() {
   return (
     <main id="main">
       <h1>{name ?? "Workspace"}</h1>
-      <p>Your personal workspace is ready. Profile editing arrives in the next milestone.</p>
+      <p>Your personal workspace is ready. Add the career facts you already have.</p>
       {error ? <p role="alert">{error}</p> : null}
       <nav aria-label="Workspace">
+        <Link href={`/workspaces/${params.workspaceId}/profile`}>Profile</Link>
+        <Link href={`/workspaces/${params.workspaceId}/media`}>Media</Link>
+        <Link href="/onboarding">Profile setup</Link>
         <Link href={`/workspaces/${params.workspaceId}/settings`}>Settings</Link>
         <Link href="/workspaces">All workspaces</Link>
         <Link href="/account">Account</Link>

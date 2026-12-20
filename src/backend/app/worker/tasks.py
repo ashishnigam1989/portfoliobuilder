@@ -11,9 +11,6 @@ from typing import Any
 # Names from DOC-P7-01 and DOC-P4-05. Values are the milestone that implements them.
 DEFERRED_JOBS: Mapping[str, str] = MappingProxyType(
     {
-        "validate_and_finalize_media": "M2",
-        "purge_deleted_media": "M2",
-        "parse_staged_resume_import": "M2",
         "invalidate_edge_caches": "M4",
         "render_resume_export_pdf": "M5",
         "expire_stale_ai_suggestions": "M6",
@@ -66,6 +63,33 @@ async def purge_expired_auth_material(ctx: dict[str, Any]) -> str:
     from app.modules.identity.application import purge_expired_auth_rows
 
     await purge_expired_auth_rows(ctx["runtime"].session_factory)
+    return "ok"
+
+
+async def validate_and_finalize_media(
+    ctx: dict[str, Any], workspace_id: str, media_id: str, user_id: str
+) -> str:
+    from uuid import UUID
+
+    await ctx["runtime"].media.finalize(UUID(workspace_id), UUID(media_id), UUID(user_id))
+    return "ok"
+
+
+async def purge_deleted_media(
+    ctx: dict[str, Any], workspace_id: str, media_id: str, user_id: str
+) -> str:
+    from uuid import UUID
+
+    await ctx["runtime"].media.purge(UUID(workspace_id), UUID(media_id), UUID(user_id))
+    return "ok"
+
+
+async def parse_staged_resume_import(
+    ctx: dict[str, Any], workspace_id: str, staging_id: str, user_id: str
+) -> str:
+    from uuid import UUID
+
+    await ctx["runtime"].profile.parse_import(UUID(workspace_id), UUID(staging_id), UUID(user_id))
     return "ok"
 
 
