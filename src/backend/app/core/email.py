@@ -22,9 +22,17 @@ class EmailDeliveryPort(Protocol):
 
 
 class LogEmailDeliveryAdapter:
-    """Local adapter. The redaction processor strips the recipient before stdout."""
+    """Local adapter. The redaction processor strips the recipient before stdout.
+
+    ``messages`` keeps the raw payload in process memory so tests can read a
+    single-use token. The log line is still redacted. OQ-TECH-05 stays Open.
+    """
+
+    def __init__(self) -> None:
+        self.messages: list[OutboundEmail] = []
 
     async def send(self, message: OutboundEmail) -> None:
+        self.messages.append(message)
         logger = structlog.get_logger("email")
         logger.info(
             "email.deliver",

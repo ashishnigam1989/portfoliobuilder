@@ -25,8 +25,18 @@ class _SampleRequest(StrictRequestModel):
     display_name: str
 
 
-def test_metadata_has_no_product_tables() -> None:
-    assert Base.metadata.tables == {}
+def test_metadata_registers_m1_tables_only() -> None:
+    import app.model_registry  # noqa: F401
+
+    names = set(Base.metadata.tables)
+    assert "users" in names
+    assert "workspaces" in names
+    assert "professional_profiles" in names
+    assert "audit_logs" in names
+    assert "billing_plans" in names
+    assert "organizations" in names
+    assert "profile_experiences" not in names
+    assert "portfolios" not in names
 
 
 def test_strict_request_rejects_unknown_fields() -> None:
@@ -73,19 +83,25 @@ async def test_liveness_does_not_require_dependencies() -> None:
     assert body["status"] == "unavailable"
     assert set(body["checks"]) == {"postgres", "redis_cache", "redis_queue"}
     assert "localhost" not in json.dumps(body)
-    assert "/api/v1" not in app.openapi()["paths"]
+    assert "/health/live" in app.openapi()["paths"]
+    assert "/api/v1/auth/register" in app.openapi()["paths"]
 
 
 async def test_noop_health_task_returns_without_io() -> None:
     assert await noop_health_task({}) == "ok"
 
 
-def test_worker_registers_only_the_noop_task() -> None:
+def test_worker_registers_m1_jobs_and_leaves_later_jobs_deferred() -> None:
     registered = [function.__name__ for function in WorkerSettings.functions]
-    assert registered == ["noop_health_task"]
-    assert WorkerSettings.cron_jobs == []
+    assert "noop_health_task" in registered
+    assert "generate_workspace_export" in registered
+    assert "execute_workspace_purge" in registered
+    assert "purge_expired_auth_material" in registered
+    assert "maintain_audit_partitions" in registered
+    assert len(WorkerSettings.cron_jobs) == 3
     assert "process_billing_webhook" in DEFERRED_JOBS
-    assert "cron_maintain_partitions" in DEFERRED_CRONS
+    assert "cron_rollup_analytics" in DEFERRED_CRONS
+    assert "cron_maintain_partitions" not in DEFERRED_CRONS
     assert set(DEFERRED_JOBS).isdisjoint(registered)
 
 

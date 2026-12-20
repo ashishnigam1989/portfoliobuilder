@@ -12,6 +12,12 @@ export default function MarketingHome() {
             <a href="/login">Sign in</a>
           </li>
           <li>
+            <a href="/register">Create an account</a>
+          </li>
+          <li>
+            <a href="/pricing">Pricing</a>
+          </li>
+          <li>
             <a href="/workspaces">Workspaces</a>
           </li>
           <li>

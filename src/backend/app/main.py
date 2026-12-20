@@ -1,4 +1,4 @@
-"""FastAPI app factory. M0 mounts health probes and nothing else."""
+"""FastAPI app factory. M1 mounts the tenancy kernel on top of the health probes."""
 
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
@@ -12,9 +12,18 @@ from redis.asyncio import Redis
 from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
 
 from app.core.config import Settings, get_settings
+from app.core.db import build_session_factory
 from app.core.health import router as health_router
 from app.core.logging import configure_logging
+from app.core.problems import install_problem_handlers
 from app.core.telemetry import configure_telemetry
+from app.modules.admin.api.router import router as admin_router
+from app.modules.authorization.api.router import router as authorization_router
+from app.modules.billing.api.router import router as billing_router
+from app.modules.identity.api.router import router as identity_router
+from app.modules.organization.api.router import router as organization_router
+from app.modules.workspace.api.router import router as workspace_router
+from app.wiring import build_runtime
 
 _SECURITY_SCHEMES: dict[str, Any] = {
     "SessionCookieAuth": {
@@ -42,7 +51,7 @@ def _install_openapi(app: FastAPI) -> None:
         schemes = components.setdefault("securitySchemes", {})
         schemes.update(_SECURITY_SCHEMES)
         info = schema.setdefault("info", {})
-        info["x-api-phase"] = "M0 health only"
+        info["x-api-phase"] = "M1 tenancy kernel"
         app.openapi_schema = schema
         return schema
 
@@ -70,6 +79,14 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     app.state.engine = engine
     app.state.redis_cache = redis_cache
     app.state.redis_queue = redis_queue
+    runtime = build_runtime(settings, engine, redis_cache)
+    app.state.runtime = runtime
+    app.state.identity_service = runtime.identity
+    app.state.workspace_service = runtime.workspace
+    app.state.billing_service = runtime.billing
+    app.state.organization_service = runtime.organization
+    app.state.email_outbox = runtime.email
+    app.state.session_factory = build_session_factory(engine)
     try:
         yield
     finally:
@@ -84,10 +101,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app = FastAPI(
         title="Portfolio Builder Modular Monolith API",
         version="0.0.0",
-        summary=(
-            "Authoritative HTTP contract for Portfolio Builder. "
-            "M0 exposes health probes only."
-        ),
+        summary=("Authoritative HTTP contract for Portfolio Builder. M1 adds the tenancy kernel."),
         lifespan=lifespan,
         servers=[
             {
@@ -98,11 +112,30 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
     app.state.settings = resolved
     _install_openapi(app)
+    install_problem_handlers(app)
     app.include_router(health_router)
+    app.include_router(identity_router)
+    app.include_router(workspace_router)
+    app.include_router(authorization_router)
+    app.include_router(billing_router)
+    app.include_router(organization_router)
+    app.include_router(admin_router)
+
+    @app.middleware("http")
+    async def bind_principal(request: Request, call_next):  # type: ignore[no-untyped-def]
+        request.state.principal = None
+        identity = getattr(request.app.state, "identity_service", None)
+        settings = getattr(request.app.state, "settings", None)
+        if identity is not None and settings is not None:
+            raw = request.cookies.get(settings.session_cookie_name())
+            if raw:
+                request.state.principal = await identity.authenticate(raw)
+        return await call_next(request)
 
     @app.middleware("http")
     async def access_log(request: Request, call_next):  # type: ignore[no-untyped-def]
         request_id = request.headers.get("x-request-id") or str(uuid4())
+        request.state.request_id = request_id
         structlog.contextvars.bind_contextvars(request_id=request_id)
         started = perf_counter()
         try:

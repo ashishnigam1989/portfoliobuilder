@@ -14,6 +14,19 @@ from app.core.migration_guards import (
     apply_migration_session_guards,
     release_migration_session_guards,
 )
+from app.model_registry import audit_orm as _audit_orm
+
+_ = _audit_orm
+
+
+def include_object(object_: object, name: str | None, type_: str, reflected: bool, compare_to: object) -> bool:
+    """Ignore monthly audit partitions. The parent table is the mapped relation."""
+
+    if type_ == "table" and name is not None and (
+        name.startswith("audit_logs_y") or name == "audit_logs_default"
+    ):
+        return False
+    return True
 
 config = context.config
 if config.config_file_name is not None:
@@ -33,6 +46,7 @@ def run_migrations_offline() -> None:
         target_metadata=target_metadata,
         literal_binds=True,
         dialect_opts={"paramstyle": "named"},
+        include_object=include_object,
     )
     with context.begin_transaction():
         context.run_migrations()
@@ -42,7 +56,11 @@ def do_run_migrations(connection: Connection) -> None:
     apply_migration_session_guards(connection)
     connection.commit()
     try:
-        context.configure(connection=connection, target_metadata=target_metadata)
+        context.configure(
+            connection=connection,
+            target_metadata=target_metadata,
+            include_object=include_object,
+        )
         with context.begin_transaction():
             context.run_migrations()
     finally:
