@@ -159,7 +159,7 @@ Phase 8 executes this list. Phase 7 does not. Checking a box here in Phase 7 wou
 ### 5.6 Phase 8 exit
 
 - [x] A reviewer follows `docs/08-development-setup/01-Local-Development-Setup.md` from a clean checkout and reaches a green `/health/ready`.
-- [ ] CI on the Phase 8 PR is green.
+- [x] CI on the Phase 8 PR is green.
 - [x] `src/` contains no product endpoint beyond health, no LLM call, and no payment call.
 - [x] Open-question register statuses are unchanged.
 
