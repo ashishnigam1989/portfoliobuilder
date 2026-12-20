@@ -1,4 +1,4 @@
-"""Process settings. Blank AI and payment keys are valid through M5 (DOC-P7-02)."""
+"""Process settings. Blank AI keys stay on the in-process gateway (M6)."""
 
 from functools import lru_cache
 from pathlib import Path
@@ -64,6 +64,16 @@ class Settings(BaseSettings):
     export_storage_dir: str = "/tmp/portfoliobuilder-exports"
     # OQ-RES-01 stays Open. DOCX is accepted by the enum and rejected unless listed here.
     enabled_resume_export_formats: str = "PDF"
+    # OQ-AI-02 stays Open. These four keys are the flag-on set. Tailoring stays off.
+    enabled_ai_capabilities: str = (
+        "AI_IMPROVE_HEADLINE,AI_IMPROVE_SUMMARY,"
+        "AI_POLISH_EXPERIENCE_BULLETS,AI_POLISH_PROJECT_DESCRIPTION"
+    )
+    # OQ-AI-04 stays Open. The screen shows whatever timestamp this TTL produces.
+    ai_suggestion_ttl_days: int = 30
+    # OQ-AI-03 stays Open. None means this process sets no commercial quota number.
+    ai_monthly_request_cap: int | None = None
+    ai_monthly_token_cap: int | None = None
     session_cookie_secure: bool | None = None
 
     def use_secure_cookie(self) -> bool:
@@ -77,6 +87,11 @@ class Settings(BaseSettings):
         if self.use_secure_cookie():
             return "__Host-pb_session"
         return "pb_session_dev"
+
+    def enabled_ai_capabilities_set(self) -> frozenset[str]:
+        return frozenset(
+            item.strip() for item in self.enabled_ai_capabilities.split(",") if item.strip()
+        )
 
     def enabled_resume_export_formats_set(self) -> frozenset[str]:
         return frozenset(

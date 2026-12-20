@@ -13,6 +13,7 @@ from app.core.telemetry import configure_telemetry
 from app.wiring import build_runtime
 from app.worker.tasks import (
     execute_workspace_purge,
+    expire_stale_ai_suggestions,
     generate_workspace_export,
     invalidate_edge_caches,
     maintain_audit_partitions,
@@ -21,6 +22,7 @@ from app.worker.tasks import (
     purge_deleted_media,
     purge_expired_auth_material,
     render_resume_export_pdf,
+    rollup_ai_usage_metrics,
     validate_and_finalize_media,
 )
 
@@ -57,11 +59,15 @@ class WorkerSettings:
         parse_staged_resume_import,
         invalidate_edge_caches,
         render_resume_export_pdf,
+        expire_stale_ai_suggestions,
+        rollup_ai_usage_metrics,
     ]
     cron_jobs: ClassVar[list[object]] = [
         cron(purge_expired_auth_material, hour=3, minute=15),
         cron(maintain_audit_partitions, hour=3, minute=20),
         cron(execute_workspace_purge, hour=3, minute=25),
+        cron(expire_stale_ai_suggestions, hour=4, minute=10),
+        cron(rollup_ai_usage_metrics, hour=4, minute=20),
     ]
     on_startup = startup
     on_shutdown = shutdown

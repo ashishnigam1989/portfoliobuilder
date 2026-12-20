@@ -23,7 +23,10 @@ def include_object(object_: object, name: str | None, type_: str, reflected: boo
     """Ignore monthly audit partitions. The parent table is the mapped relation."""
 
     if type_ == "table" and name is not None and (
-        name.startswith("audit_logs_y") or name == "audit_logs_default"
+        name.startswith("audit_logs_y")
+        or name == "audit_logs_default"
+        or name.startswith("ai_usage_ledger_y")
+        or name == "ai_usage_ledger_default"
     ):
         return False
     return True

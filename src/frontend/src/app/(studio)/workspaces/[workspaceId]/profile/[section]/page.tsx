@@ -4,6 +4,17 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { FormEvent, useEffect, useState } from "react";
 
+import { SuggestionReview } from "@/components/suggestion-review";
+import { SectionSuggestions } from "@/components/section-suggestions";
+import {
+  TONE_PRESETS,
+  type SuggestionView,
+  type TonePreset,
+  canImprove,
+  docFromPlain,
+  isSuggestion,
+  plainFromDoc,
+} from "@/lib/ai-review";
 import { problemMessage, studioClient } from "@/lib/browser-api";
 import { createSectionItem, listSection } from "@/lib/profile-api";
 import { sectionBySlug } from "@/lib/profile-sections";
@@ -54,6 +65,12 @@ export default function ProfileSectionPage() {
   const [items, setItems] = useState<Array<{ id: string; label: string }>>([]);
   const [fullName, setFullName] = useState("");
   const [headline, setHeadline] = useState("");
+  const [savedHeadline, setSavedHeadline] = useState("");
+  const [summary, setSummary] = useState("");
+  const [savedSummary, setSavedSummary] = useState("");
+  const [profileId, setProfileId] = useState("");
+  const [tone, setTone] = useState<TonePreset>("PROFESSIONAL");
+  const [suggestion, setSuggestion] = useState<SuggestionView | null>(null);
   const [version, setVersion] = useState(1);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -71,8 +88,14 @@ export default function ProfileSectionPage() {
         })
         .then((result) => {
           if (result.response.ok && isProfile(result.data)) {
+            const nextHeadline = result.data.profile.headline ?? "";
+            const nextSummary = plainFromDoc(result.data.profile.summary_ast);
             setFullName(result.data.profile.full_name);
-            setHeadline(result.data.profile.headline ?? "");
+            setHeadline(nextHeadline);
+            setSavedHeadline(nextHeadline);
+            setSummary(nextSummary);
+            setSavedSummary(nextSummary);
+            setProfileId(result.data.profile.id);
             setVersion(result.data.profile.version);
           }
         });
@@ -98,10 +121,17 @@ export default function ProfileSectionPage() {
     const result = await studioClient().PATCH("/api/v1/workspaces/{workspace_id}/profile", {
       params: { path: { workspace_id: workspaceId } },
       headers: { "If-Match": `"v${version}"` },
-      body: { full_name: fullName, headline: headline || null, version },
+      body: {
+        full_name: fullName,
+        headline: headline || null,
+        summary_ast: summary.trim() ? docFromPlain(summary.trim()) : undefined,
+        version,
+      },
     });
     if (result.response.ok && isVersion(result.data)) {
       setVersion(result.data.version);
+      setSavedHeadline(headline);
+      setSavedSummary(summary.trim());
       setMessage("Identity saved.");
       return;
     }
@@ -150,6 +180,7 @@ export default function ProfileSectionPage() {
         <Link href={`/workspaces/${params.workspaceId}/profile`}>All sections</Link>
       </p>
       {section.slug === "identity" ? (
+        <>
         <form onSubmit={saveIdentity}>
           <label htmlFor="full_name">
             Full name
@@ -159,8 +190,65 @@ export default function ProfileSectionPage() {
             Headline
             <input id="headline" value={headline} onChange={(event) => setHeadline(event.target.value)} />
           </label>
+          <label htmlFor="summary">
+            Summary
+            <textarea id="summary" value={summary} onChange={(event) => setSummary(event.target.value)} rows={5} />
+          </label>
+          <label htmlFor="tone">
+            Tone
+            <select id="tone" value={tone} onChange={(event) => setTone(event.target.value as TonePreset)}>
+              {TONE_PRESETS.map((preset) => (
+                <option key={preset} value={preset}>
+                  {preset}
+                </option>
+              ))}
+            </select>
+          </label>
           <button type="submit">Save identity</button>
         </form>
+        <ImproveSavedField
+          workspaceId={params.workspaceId ?? ""}
+          profileId={profileId}
+          label="headline"
+          capability="AI_IMPROVE_HEADLINE"
+          fieldKey="headline"
+          savedText={savedHeadline}
+          dirty={headline !== savedHeadline}
+          tone={tone}
+          onSuggestion={setSuggestion}
+          onError={setError}
+        />
+        <ImproveSavedField
+          workspaceId={params.workspaceId ?? ""}
+          profileId={profileId}
+          label="summary"
+          capability="AI_IMPROVE_SUMMARY"
+          fieldKey="summary"
+          savedText={savedSummary}
+          dirty={summary.trim() !== savedSummary}
+          tone={tone}
+          onSuggestion={setSuggestion}
+          onError={setError}
+        />
+        {suggestion ? (
+          <SuggestionReview
+            workspaceId={params.workspaceId ?? ""}
+            suggestion={suggestion}
+            onClose={() => setSuggestion(null)}
+            onDecided={(status, nextText) => {
+              setMessage(status);
+              if (nextText && suggestion.target.target_field_key === "headline") {
+                setHeadline(nextText);
+                setSavedHeadline(nextText);
+              }
+              if (nextText && suggestion.target.target_field_key === "summary") {
+                setSummary(nextText);
+                setSavedSummary(nextText);
+              }
+            }}
+          />
+        ) : null}
+        </>
       ) : (
         <>
           <ul>
@@ -169,6 +257,7 @@ export default function ProfileSectionPage() {
               <li key={item.id}>{item.label}</li>
             ))}
           </ul>
+          <SectionSuggestions workspaceId={params.workspaceId ?? ""} section={section.slug} />
           <form onSubmit={addItem}>
             {(FORMS[section.slug]?.fields ?? []).map((field) => (
               <label key={field.name} htmlFor={field.name}>
@@ -206,7 +295,13 @@ function itemLabel(item: Record<string, unknown>): string {
 }
 
 function isProfile(value: unknown): value is {
-  profile: { full_name: string; headline?: string | null; version: number };
+  profile: {
+    id: string;
+    full_name: string;
+    headline?: string | null;
+    summary_ast?: unknown;
+    version: number;
+  };
 } {
   return Boolean(
     value &&
@@ -214,8 +309,67 @@ function isProfile(value: unknown): value is {
       "profile" in value &&
       value.profile &&
       typeof value.profile === "object" &&
+      "id" in value.profile &&
       "full_name" in value.profile &&
       "version" in value.profile,
+  );
+}
+
+function ImproveSavedField({
+  workspaceId,
+  profileId,
+  label,
+  capability,
+  fieldKey,
+  savedText,
+  dirty,
+  tone,
+  onSuggestion,
+  onError,
+}: {
+  workspaceId: string;
+  profileId: string;
+  label: string;
+  capability: "AI_IMPROVE_HEADLINE" | "AI_IMPROVE_SUMMARY";
+  fieldKey: "headline" | "summary";
+  savedText: string;
+  dirty: boolean;
+  tone: TonePreset;
+  onSuggestion: (suggestion: SuggestionView) => void;
+  onError: (message: string) => void;
+}) {
+  const ready = canImprove(savedText) && !dirty && profileId.length > 0;
+  async function improve() {
+    const result = await studioClient().POST("/api/v1/workspaces/{workspace_id}/ai/suggestions", {
+      params: { path: { workspace_id: workspaceId } },
+      headers: { "Idempotency-Key": crypto.randomUUID() },
+      body: {
+        capability_key: capability,
+        target_domain: "PROFILE",
+        target_parent_id: profileId,
+        target_entity_type: "PROFILE_ROOT",
+        target_entity_id: profileId,
+        target_field_key: fieldKey,
+        tone_preset: tone,
+        execution_mode: "SYNC_WITH_FALLBACK",
+      },
+    });
+    if (result.response.ok && isSuggestion(result.data)) {
+      onSuggestion(result.data);
+      return;
+    }
+    onError(problemMessage(result.error));
+  }
+  return (
+    <p>
+      {!canImprove(savedText) ? (
+        <span>Add at least 15 characters of your own notes before Improve {label}.</span>
+      ) : null}
+      {dirty ? <span> Save this field before requesting a suggestion.</span> : null}{" "}
+      <button type="button" onClick={() => void improve()} disabled={!ready}>
+        Improve {label}
+      </button>
+    </p>
   );
 }
 

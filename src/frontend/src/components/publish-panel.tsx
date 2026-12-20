@@ -45,6 +45,7 @@ export function PublishPanel({
   const [check, setCheck] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  const [pendingSuggestions, setPendingSuggestions] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -79,6 +80,16 @@ export function PublishPanel({
         if (first) {
           setRollbackTarget(String(first.version_number));
         }
+      });
+    void studioClient()
+      .GET("/api/v1/workspaces/{workspace_id}/ai/suggestions", {
+        params: { path: { workspace_id: workspaceId }, query: { status: "PENDING_REVIEW" } },
+      })
+      .then((result) => {
+        if (cancelled || !result.response.ok || !isRecord(result.data) || !Array.isArray(result.data.items)) {
+          return;
+        }
+        setPendingSuggestions(result.data.items.length);
       });
     return () => {
       cancelled = true;
@@ -218,6 +229,12 @@ export function PublishPanel({
   return (
     <section aria-label="Publishing">
       <h2>Publishing</h2>
+      {pendingSuggestions > 0 ? (
+        <p>
+          {pendingSuggestions} suggestion(s) are waiting for review. Publishing uses the saved text.{" "}
+          <a href={`/workspaces/${workspaceId}/ai`}>Review suggestions</a>
+        </p>
+      ) : null}
       <p>
         Path address https://{domain}/{slug || "your-name"} and subdomain https://{slug || "your-name"}.{domain}.
         Custom domains are not part of this release.

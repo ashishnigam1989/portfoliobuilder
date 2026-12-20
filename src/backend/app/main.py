@@ -18,6 +18,7 @@ from app.core.logging import configure_logging
 from app.core.problems import install_problem_handlers
 from app.core.telemetry import configure_telemetry
 from app.modules.admin.api.router import router as admin_router
+from app.modules.ai.api.router import router as ai_router
 from app.modules.authorization.api.router import router as authorization_router
 from app.modules.billing.api.router import router as billing_router
 from app.modules.cms.api.router import router as cms_router
@@ -59,7 +60,7 @@ def _install_openapi(app: FastAPI) -> None:
         schemes = components.setdefault("securitySchemes", {})
         schemes.update(_SECURITY_SCHEMES)
         info = schema.setdefault("info", {})
-        info["x-api-phase"] = "M5 resume studio"
+        info["x-api-phase"] = "M6 AI suggestion gate"
         app.openapi_schema = schema
         return schema
 
@@ -99,6 +100,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     app.state.portfolio_service = runtime.portfolio
     app.state.publishing_service = runtime.publishing
     app.state.resume_service = runtime.resume
+    app.state.ai_service = runtime.ai
     app.state.cms_service = runtime.cms
     app.state.email_outbox = runtime.email
     app.state.session_factory = build_session_factory(engine)
@@ -118,7 +120,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         version="0.0.0",
         summary=(
             "Authoritative HTTP contract for Portfolio Builder. "
-            "M5 adds role-targeted resumes, immutable versions, and PDF export."
+            "M6 keeps AI output behind review: suggest, then reject, edit, or approve."
         ),
         lifespan=lifespan,
         servers=[
@@ -144,6 +146,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(publishing_router)
     app.include_router(publishing_internal_router)
     app.include_router(resume_router)
+    app.include_router(ai_router)
     app.include_router(cms_router)
     app.include_router(admin_router)
 

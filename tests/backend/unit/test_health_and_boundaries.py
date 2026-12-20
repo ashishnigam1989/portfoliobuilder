@@ -52,6 +52,9 @@ def test_metadata_registers_m2_tables() -> None:
     assert "shared_access_links" in names
     assert "publishing_cache_outbox" in names
     assert "system_reserved_handles" in names
+    assert "ai_prompt_templates" in names
+    assert "ai_suggestions" in names
+    assert "ai_usage_ledger" in names
 
 
 def test_strict_request_rejects_unknown_fields() -> None:
@@ -119,7 +122,10 @@ def test_worker_registers_m2_jobs_and_leaves_later_jobs_deferred() -> None:
     assert "invalidate_edge_caches" in registered
     assert "render_resume_export_pdf" in registered
     assert "render_resume_export_pdf" not in DEFERRED_JOBS
-    assert len(WorkerSettings.cron_jobs) == 3
+    assert "expire_stale_ai_suggestions" in registered
+    assert "rollup_ai_usage_metrics" in registered
+    assert "expire_stale_ai_suggestions" not in DEFERRED_JOBS
+    assert len(WorkerSettings.cron_jobs) == 5
     assert "process_billing_webhook" in DEFERRED_JOBS
     assert "cron_rollup_analytics" in DEFERRED_CRONS
     assert "cron_maintain_partitions" not in DEFERRED_CRONS

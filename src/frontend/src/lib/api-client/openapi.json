@@ -671,6 +671,27 @@
         "title": "CustomSectionPatch",
         "type": "object"
       },
+      "DecisionBody": {
+        "additionalProperties": false,
+        "properties": {
+          "suggestion_version": {
+            "minimum": 1.0,
+            "title": "Suggestion Version",
+            "type": "integer"
+          },
+          "target_expected_version": {
+            "minimum": 0.0,
+            "title": "Target Expected Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "suggestion_version",
+          "target_expected_version"
+        ],
+        "title": "DecisionBody",
+        "type": "object"
+      },
       "DeletionBody": {
         "additionalProperties": false,
         "properties": {
@@ -692,6 +713,46 @@
           "reason"
         ],
         "title": "DeletionBody",
+        "type": "object"
+      },
+      "EditAndApproveBody": {
+        "additionalProperties": false,
+        "properties": {
+          "edited_payload": {
+            "discriminator": {
+              "mapping": {
+                "HIGHLIGHT_LIST": "#/components/schemas/HighlightListEdit",
+                "PLAIN_TEXT": "#/components/schemas/PlainEdit"
+              },
+              "propertyName": "value_kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PlainEdit"
+              },
+              {
+                "$ref": "#/components/schemas/HighlightListEdit"
+              }
+            ],
+            "title": "Edited Payload"
+          },
+          "suggestion_version": {
+            "minimum": 1.0,
+            "title": "Suggestion Version",
+            "type": "integer"
+          },
+          "target_expected_version": {
+            "minimum": 0.0,
+            "title": "Target Expected Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "suggestion_version",
+          "target_expected_version",
+          "edited_payload"
+        ],
+        "title": "EditAndApproveBody",
         "type": "object"
       },
       "EducationCreate": {
@@ -1264,6 +1325,59 @@
         "title": "HighlightCreate",
         "type": "object"
       },
+      "HighlightEdit": {
+        "additionalProperties": false,
+        "properties": {
+          "highlight_id": {
+            "format": "uuid",
+            "title": "Highlight Id",
+            "type": "string"
+          },
+          "text": {
+            "maxLength": 400,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "highlight_id",
+          "text"
+        ],
+        "title": "HighlightEdit",
+        "type": "object"
+      },
+      "HighlightListEdit": {
+        "additionalProperties": false,
+        "properties": {
+          "highlights": {
+            "items": {
+              "$ref": "#/components/schemas/HighlightEdit"
+            },
+            "maxItems": 20,
+            "minItems": 1,
+            "title": "Highlights",
+            "type": "array"
+          },
+          "schema_version": {
+            "const": 1,
+            "default": 1,
+            "title": "Schema Version",
+            "type": "integer"
+          },
+          "value_kind": {
+            "const": "HIGHLIGHT_LIST",
+            "title": "Value Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "value_kind",
+          "highlights"
+        ],
+        "title": "HighlightListEdit",
+        "type": "object"
+      },
       "HighlightPatch": {
         "additionalProperties": false,
         "properties": {
@@ -1528,6 +1642,34 @@
           "password"
         ],
         "title": "PasswordResetConfirm",
+        "type": "object"
+      },
+      "PlainEdit": {
+        "additionalProperties": false,
+        "properties": {
+          "schema_version": {
+            "const": 1,
+            "default": 1,
+            "title": "Schema Version",
+            "type": "integer"
+          },
+          "text": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          },
+          "value_kind": {
+            "const": "PLAIN_TEXT",
+            "title": "Value Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "value_kind",
+          "text"
+        ],
+        "title": "PlainEdit",
         "type": "object"
       },
       "PortfolioCreate": {
@@ -2457,6 +2599,37 @@
         "title": "RegisterRequest",
         "type": "object"
       },
+      "RejectBody": {
+        "additionalProperties": false,
+        "properties": {
+          "rejection_reason": {
+            "anyOf": [
+              {
+                "enum": [
+                  "PREFER_ORIGINAL_VOICE",
+                  "NOT_ACCURATE",
+                  "OTHER"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rejection Reason"
+          },
+          "suggestion_version": {
+            "minimum": 1.0,
+            "title": "Suggestion Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "suggestion_version"
+        ],
+        "title": "RejectBody",
+        "type": "object"
+      },
       "ReorderBody": {
         "additionalProperties": false,
         "properties": {
@@ -3248,6 +3421,86 @@
           }
         },
         "title": "StepUpVerifyRequest",
+        "type": "object"
+      },
+      "SuggestionCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "capability_key": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Capability Key",
+            "type": "string"
+          },
+          "execution_mode": {
+            "default": "SYNC_WITH_FALLBACK",
+            "enum": [
+              "SYNC_WITH_FALLBACK",
+              "ASYNC"
+            ],
+            "title": "Execution Mode",
+            "type": "string"
+          },
+          "target_domain": {
+            "enum": [
+              "PROFILE",
+              "PORTFOLIO_OVERRIDE",
+              "RESUME_OVERRIDE"
+            ],
+            "title": "Target Domain",
+            "type": "string"
+          },
+          "target_entity_id": {
+            "format": "uuid",
+            "title": "Target Entity Id",
+            "type": "string"
+          },
+          "target_entity_type": {
+            "enum": [
+              "PROFILE_ROOT",
+              "EXPERIENCE",
+              "PROJECT"
+            ],
+            "title": "Target Entity Type",
+            "type": "string"
+          },
+          "target_field_key": {
+            "enum": [
+              "headline",
+              "summary",
+              "highlights",
+              "description"
+            ],
+            "title": "Target Field Key",
+            "type": "string"
+          },
+          "target_parent_id": {
+            "format": "uuid",
+            "title": "Target Parent Id",
+            "type": "string"
+          },
+          "tone_preset": {
+            "default": "PROFESSIONAL",
+            "enum": [
+              "CONCISE",
+              "PROFESSIONAL",
+              "ENTRY_LEVEL",
+              "EXECUTIVE",
+              "ACTION_ORIENTED"
+            ],
+            "title": "Tone Preset",
+            "type": "string"
+          }
+        },
+        "required": [
+          "capability_key",
+          "target_domain",
+          "target_parent_id",
+          "target_entity_type",
+          "target_entity_id",
+          "target_field_key"
+        ],
+        "title": "SuggestionCreate",
         "type": "object"
       },
       "SwitchLayoutBody": {
@@ -4337,10 +4590,10 @@
     }
   },
   "info": {
-    "summary": "Authoritative HTTP contract for Portfolio Builder. M5 adds role-targeted resumes, immutable versions, and PDF export.",
+    "summary": "Authoritative HTTP contract for Portfolio Builder. M6 keeps AI output behind review: suggest, then reject, edit, or approve.",
     "title": "Portfolio Builder Modular Monolith API",
     "version": "0.0.0",
-    "x-api-phase": "M5 resume studio"
+    "x-api-phase": "M6 AI suggestion gate"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -5659,6 +5912,500 @@
         "summary": "Update Workspace",
         "tags": [
           "workspace"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspace_id}/ai/suggestions": {
+      "get": {
+        "operationId": "ai_list_suggestions",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": "PENDING_REVIEW",
+              "title": "Status"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Ai List Suggestions",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Suggestions",
+        "tags": [
+          "ai"
+        ]
+      },
+      "post": {
+        "operationId": "ai_create_suggestion",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SuggestionCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Suggestion",
+        "tags": [
+          "ai"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspace_id}/ai/suggestions/{suggestion_id}": {
+      "get": {
+        "operationId": "ai_get_suggestion",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "suggestion_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Suggestion Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Ai Get Suggestion",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Suggestion",
+        "tags": [
+          "ai"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspace_id}/ai/suggestions/{suggestion_id}/approve": {
+      "post": {
+        "operationId": "ai_approve_suggestion",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "suggestion_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Suggestion Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecisionBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Approve Suggestion",
+        "tags": [
+          "ai"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspace_id}/ai/suggestions/{suggestion_id}/edit-and-approve": {
+      "post": {
+        "operationId": "ai_edit_and_approve_suggestion",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "suggestion_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Suggestion Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EditAndApproveBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Edit And Approve",
+        "tags": [
+          "ai"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspace_id}/ai/suggestions/{suggestion_id}/events": {
+      "get": {
+        "operationId": "ai_stream_suggestion_events",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "suggestion_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Suggestion Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Stream Events",
+        "tags": [
+          "ai"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspace_id}/ai/suggestions/{suggestion_id}/reject": {
+      "post": {
+        "operationId": "ai_reject_suggestion",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "suggestion_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Suggestion Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RejectBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Ai Reject Suggestion",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Reject Suggestion",
+        "tags": [
+          "ai"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspace_id}/ai/usage": {
+      "get": {
+        "operationId": "ai_get_usage_summary",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Ai Get Usage Summary",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Usage Summary",
+        "tags": [
+          "ai"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspace_id}/ai/usage/ledger": {
+      "get": {
+        "operationId": "ai_list_usage_ledger",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Ai List Usage Ledger",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Usage Ledger",
+        "tags": [
+          "ai"
         ]
       }
     },
