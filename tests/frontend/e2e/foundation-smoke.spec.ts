@@ -27,10 +27,10 @@ test("profile and media routes require a session", async ({ page }) => {
   await expect(page).toHaveURL(/\/login\?return=/);
 });
 
-test("public site route stays unpublished", async ({ page }) => {
+test("an unknown public site shows the generic unavailable page", async ({ page }) => {
   const response = await page.goto("/_sites/example");
   expect(response?.status()).toBe(404);
-  await expect(page.getByRole("heading", { name: "Portfolio unpublished" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "This page is not available." })).toBeVisible();
 });
 
 test("portfolio studio routes require a session", async ({ page }) => {
