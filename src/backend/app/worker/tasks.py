@@ -11,8 +11,6 @@ from typing import Any
 # Names from DOC-P7-01 and DOC-P4-05. Values are the milestone that implements them.
 DEFERRED_JOBS: Mapping[str, str] = MappingProxyType(
     {
-        "generate_workspace_export": "M1",
-        "execute_workspace_purge": "M1",
         "validate_and_finalize_media": "M2",
         "purge_deleted_media": "M2",
         "parse_staged_resume_import": "M2",
@@ -34,8 +32,6 @@ DEFERRED_CRONS: Mapping[str, str] = MappingProxyType(
         "cron_poll_pending_domains": "M9",
         "cron_publish_acm_quota_metrics": "M9",
         "cron_rollup_analytics": "M10",
-        "cron_maintain_partitions": "M1",
-        "cron_execute_erasure_purges": "M1",
     }
 )
 
@@ -43,4 +39,40 @@ DEFERRED_CRONS: Mapping[str, str] = MappingProxyType(
 async def noop_health_task(_ctx: dict[str, Any]) -> str:
     """Boot probe. It does not read or write domain data."""
 
+    return "ok"
+
+
+async def generate_workspace_export(
+    ctx: dict[str, Any], workspace_id: str, user_id: str, job_id: str
+) -> str:
+    from uuid import UUID
+
+    await ctx["runtime"].workspace.run_export(UUID(workspace_id), UUID(user_id), UUID(job_id))
+    return "ok"
+
+
+async def execute_workspace_purge(ctx: dict[str, Any]) -> str:
+    from datetime import UTC, datetime, timedelta
+
+    from app.modules.workspace.application import purge_due_workspaces
+
+    settings = ctx["runtime"].settings
+    cutoff = datetime.now(UTC) - timedelta(days=settings.erasure_grace_days)
+    await purge_due_workspaces(ctx["runtime"].session_factory, cutoff)
+    return "ok"
+
+
+async def purge_expired_auth_material(ctx: dict[str, Any]) -> str:
+    from app.modules.identity.application import purge_expired_auth_rows
+
+    await purge_expired_auth_rows(ctx["runtime"].session_factory)
+    return "ok"
+
+
+async def maintain_audit_partitions(ctx: dict[str, Any]) -> str:
+    from sqlalchemy import text
+
+    session_factory = ctx["runtime"].session_factory
+    async with session_factory() as session, session.begin():
+        await session.execute(text("SELECT maintain_audit_partitions()"))
     return "ok"

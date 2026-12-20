@@ -27,9 +27,7 @@ class Settings(BaseSettings):
     app_env: str = "local"
     log_level: str = "INFO"
     database_url: str = "postgresql+asyncpg://pb_app_rw@localhost:5432/portfoliobuilder"
-    migrator_database_url: str = (
-        "postgresql+asyncpg://pb_migrator@localhost:5432/portfoliobuilder"
-    )
+    migrator_database_url: str = "postgresql+asyncpg://pb_migrator@localhost:5432/portfoliobuilder"
     redis_url: str = "redis://localhost:6379/0"
     redis_queue_url: str = "redis://localhost:6379/1"
     session_secret: str = ""
@@ -44,6 +42,40 @@ class Settings(BaseSettings):
     otel_exporter_otlp_endpoint: str = ""
     otel_service_name: str = "portfoliobuilder-api"
     platform_domain: str = Field(default="portfoliobuilder.example")
+    session_ttl_seconds: int = 1_209_600
+    auth_lockout_attempts: int = 5
+    auth_lockout_seconds: int = 900
+    # Proposed grace while OQ-OPS-02 is Open. Configurable, not a legal decision.
+    erasure_grace_days: int = 14
+    # OQ-WS-02, OQ-WS-04, and OQ-B2B-04 stay Open. The flags default closed.
+    additional_personal_workspaces_enabled: bool = False
+    collaborator_invites_enabled: bool = False
+    organization_portal_enabled: bool = False
+    # OQ-WS-01 stays Open. An empty list makes every provider unavailable.
+    oauth_enabled_providers: str = ""
+    allowed_origins: str = "http://localhost:3000,http://127.0.0.1:3000"
+    export_storage_dir: str = "/tmp/portfoliobuilder-exports"
+    session_cookie_secure: bool | None = None
+
+    def use_secure_cookie(self) -> bool:
+        if self.session_cookie_secure is not None:
+            return self.session_cookie_secure
+        return self.app_env not in {"local", "test"}
+
+    def session_cookie_name(self) -> str:
+        """`__Host-` cookies require Secure. Local HTTP uses a dev cookie name."""
+
+        if self.use_secure_cookie():
+            return "__Host-pb_session"
+        return "pb_session_dev"
+
+    def enabled_oauth_providers(self) -> frozenset[str]:
+        return frozenset(
+            item.strip().upper() for item in self.oauth_enabled_providers.split(",") if item.strip()
+        )
+
+    def origin_allowlist(self) -> frozenset[str]:
+        return frozenset(item.strip() for item in self.allowed_origins.split(",") if item.strip())
 
 
 @lru_cache(maxsize=1)

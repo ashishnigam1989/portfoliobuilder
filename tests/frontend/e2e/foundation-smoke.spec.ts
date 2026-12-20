@@ -6,7 +6,8 @@ test("marketing shell renders and links to the other route groups", async ({ pag
   await page.getByRole("link", { name: "Sign in" }).click();
   await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
   await page.goto("/workspaces");
-  await expect(page.getByRole("heading", { name: "Workspaces" })).toBeVisible();
+  await expect(page).toHaveURL(/\/login\?return=%2Fworkspaces/);
+  await expect(page.getByLabel("Email")).toBeVisible();
   await page.goto("/organizations");
   await expect(page.getByRole("heading", { name: "Organizations" })).toBeVisible();
   await page.goto("/admin");

@@ -1,6 +1,6 @@
 # Phase 9: Iterative Feature Implementation
 
-**Status:** `Pending Phase Gate`  
+**Status:** `M1 submitted for review` (`DOC-P9-01`). The Phase 9 gate is not closed.  
 **Prerequisites:** Approved Phase 8 Engineering Foundation
 
 ## Purpose

@@ -17,13 +17,14 @@ OPENAPI_PATH = (
 )
 
 
-def test_openapi_document_matches_health_surface() -> None:
+def test_openapi_document_matches_the_committed_client() -> None:
     app = create_app()
     schema = app.openapi()
     assert schema["openapi"] == "3.1.0"
-    assert set(schema["paths"]) == {"/health/live", "/health/ready"}
     assert schema["paths"]["/health/live"]["get"]["operationId"] == "health_liveness"
-    assert schema["paths"]["/health/ready"]["get"]["operationId"] == "health_readiness"
+    assert (
+        schema["paths"]["/api/v1/auth/register"]["post"]["operationId"] == "identity_register_user"
+    )
     committed = OPENAPI_PATH.read_text(encoding="utf-8")
     assert committed == export_openapi(app)
     assert committed == canonical_openapi(json.loads(committed))

@@ -5,6 +5,7 @@ description = "Portfolio Builder FastAPI modular monolith and ARQ worker (M0 fou
 requires-python = ">=3.12"
 dependencies = [
     "alembic>=1.14",
+    "argon2-cffi>=23.1",
     "arq>=0.26",
     "asyncpg>=0.30",
     "fastapi>=0.115",

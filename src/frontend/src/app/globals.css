@@ -38,9 +38,33 @@ nav li {
 }
 
 a:focus-visible,
-button:focus-visible {
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
   outline: 2px solid CanvasText;
   outline-offset: 2px;
+}
+
+form {
+  display: grid;
+  gap: var(--studio-space-4);
+  margin-top: var(--studio-space-5);
+}
+
+label {
+  display: grid;
+  gap: var(--studio-space-2);
+}
+
+input,
+select,
+button {
+  font: inherit;
+  padding: var(--studio-space-2) var(--studio-space-3);
+}
+
+[role="alert"] {
+  color: CanvasText;
 }
 
 @media (prefers-reduced-motion: reduce) {
