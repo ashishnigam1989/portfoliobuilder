@@ -58,6 +58,7 @@ label {
 
 input,
 select,
+textarea,
 button {
   font: inherit;
   padding: var(--studio-space-2) var(--studio-space-3);

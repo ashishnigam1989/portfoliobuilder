@@ -25,7 +25,7 @@ class _SampleRequest(StrictRequestModel):
     display_name: str
 
 
-def test_metadata_registers_m1_tables_only() -> None:
+def test_metadata_registers_m2_tables() -> None:
     import app.model_registry  # noqa: F401
 
     names = set(Base.metadata.tables)
@@ -35,7 +35,10 @@ def test_metadata_registers_m1_tables_only() -> None:
     assert "audit_logs" in names
     assert "billing_plans" in names
     assert "organizations" in names
-    assert "profile_experiences" not in names
+    assert "profile_experiences" in names
+    assert "profile_import_stagings" in names
+    assert "media_assets" in names
+    assert "published_media_pins" in names
     assert "portfolios" not in names
 
 
@@ -91,13 +94,16 @@ async def test_noop_health_task_returns_without_io() -> None:
     assert await noop_health_task({}) == "ok"
 
 
-def test_worker_registers_m1_jobs_and_leaves_later_jobs_deferred() -> None:
+def test_worker_registers_m2_jobs_and_leaves_later_jobs_deferred() -> None:
     registered = [function.__name__ for function in WorkerSettings.functions]
     assert "noop_health_task" in registered
     assert "generate_workspace_export" in registered
     assert "execute_workspace_purge" in registered
     assert "purge_expired_auth_material" in registered
     assert "maintain_audit_partitions" in registered
+    assert "validate_and_finalize_media" in registered
+    assert "purge_deleted_media" in registered
+    assert "parse_staged_resume_import" in registered
     assert len(WorkerSettings.cron_jobs) == 3
     assert "process_billing_webhook" in DEFERRED_JOBS
     assert "cron_rollup_analytics" in DEFERRED_CRONS

@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 export default function MarketingHome() {
   return (
     <main>
@@ -9,22 +11,22 @@ export default function MarketingHome() {
       <nav aria-label="Foundation shells">
         <ul>
           <li>
-            <a href="/login">Sign in</a>
+            <Link href="/login">Sign in</Link>
           </li>
           <li>
-            <a href="/register">Create an account</a>
+            <Link href="/register">Create an account</Link>
           </li>
           <li>
-            <a href="/pricing">Pricing</a>
+            <Link href="/pricing">Pricing</Link>
           </li>
           <li>
-            <a href="/workspaces">Workspaces</a>
+            <Link href="/workspaces">Workspaces</Link>
           </li>
           <li>
-            <a href="/organizations">Organizations</a>
+            <Link href="/organizations">Organizations</Link>
           </li>
           <li>
-            <a href="/admin">Admin</a>
+            <Link href="/admin">Admin</Link>
           </li>
         </ul>
       </nav>

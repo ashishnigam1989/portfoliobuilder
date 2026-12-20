@@ -21,7 +21,9 @@ from app.modules.admin.api.router import router as admin_router
 from app.modules.authorization.api.router import router as authorization_router
 from app.modules.billing.api.router import router as billing_router
 from app.modules.identity.api.router import router as identity_router
+from app.modules.media.api.router import router as media_router
 from app.modules.organization.api.router import router as organization_router
+from app.modules.profile.api.router import router as profile_router
 from app.modules.workspace.api.router import router as workspace_router
 from app.wiring import build_runtime
 
@@ -51,7 +53,7 @@ def _install_openapi(app: FastAPI) -> None:
         schemes = components.setdefault("securitySchemes", {})
         schemes.update(_SECURITY_SCHEMES)
         info = schema.setdefault("info", {})
-        info["x-api-phase"] = "M1 tenancy kernel"
+        info["x-api-phase"] = "M2 canonical profile and media"
         app.openapi_schema = schema
         return schema
 
@@ -85,6 +87,8 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     app.state.workspace_service = runtime.workspace
     app.state.billing_service = runtime.billing
     app.state.organization_service = runtime.organization
+    app.state.media_service = runtime.media
+    app.state.profile_service = runtime.profile
     app.state.email_outbox = runtime.email
     app.state.session_factory = build_session_factory(engine)
     try:
@@ -101,7 +105,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app = FastAPI(
         title="Portfolio Builder Modular Monolith API",
         version="0.0.0",
-        summary=("Authoritative HTTP contract for Portfolio Builder. M1 adds the tenancy kernel."),
+        summary=(
+            "Authoritative HTTP contract for Portfolio Builder. "
+            "M2 adds canonical profile collections and quarantined media."
+        ),
         lifespan=lifespan,
         servers=[
             {
@@ -119,6 +126,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(authorization_router)
     app.include_router(billing_router)
     app.include_router(organization_router)
+    app.include_router(profile_router)
+    app.include_router(media_router)
     app.include_router(admin_router)
 
     @app.middleware("http")

@@ -12,13 +12,17 @@ from app.core.db import build_session_factory
 from app.core.email import LogEmailDeliveryAdapter
 from app.modules.audit.application.service import AuditLogWriter
 from app.modules.billing.application.service import BillingQueryService
+from app.modules.cms.domain.rich_text import RichTextRejected, sanitize_rich_text
 from app.modules.identity.application.service import (
     IdentityService,
     LinkedWorkspace,
     ProvisionedWorkspace,
 )
+from app.modules.media.application.service import MediaService
 from app.modules.organization.application.service import OrganizationService
+from app.modules.profile.application.commands import ProfileService
 from app.modules.profile.application.service import ProfileShellService
+from app.modules.profile.domain.documents import NarrativeRejected
 from app.modules.workspace.application.service import JobEnqueuer, WorkspaceService
 
 
@@ -66,6 +70,15 @@ class PersonalWorkspaceProvisioner:
         )
 
 
+def sanitize_narrative(value: object, *, max_bytes: int, max_chars: int) -> dict[str, object]:
+    """Cms sanitizer, translated so profile does not import cms."""
+
+    try:
+        return sanitize_rich_text(value, max_bytes=max_bytes, max_chars=max_chars)
+    except RichTextRejected as exc:
+        raise NarrativeRejected(exc.code) from exc
+
+
 class WorkspaceDirectoryAdapter:
     def __init__(self, workspaces: WorkspaceService) -> None:
         self._workspaces = workspaces
@@ -94,20 +107,35 @@ class Runtime:
     workspace: WorkspaceService
     billing: BillingQueryService
     organization: OrganizationService
+    media: MediaService
+    profile: ProfileService
 
 
 def build_runtime(settings: Settings, engine: AsyncEngine, redis_cache: Redis) -> Runtime:
     session_factory = build_session_factory(engine)
     audit = AuditLogWriter()
     profiles = ProfileShellService()
+    queue = ArqEnqueuer(settings.redis_queue_url)
     workspaces = WorkspaceService(
         session_factory,
         settings,
         audit,
         profiles,
-        ArqEnqueuer(settings.redis_queue_url),
+        queue,
     )
     email = LogEmailDeliveryAdapter()
+    billing = BillingQueryService(session_factory)
+    media = MediaService(session_factory, settings, workspaces, billing, queue)
+    profile = ProfileService(
+        session_factory,
+        settings,
+        workspaces,
+        media,
+        audit,
+        queue,
+        sanitize_narrative,
+        profiles,
+    )
     identity = IdentityService(
         session_factory,
         settings,
@@ -123,6 +151,8 @@ def build_runtime(settings: Settings, engine: AsyncEngine, redis_cache: Redis) -
         email=email,
         identity=identity,
         workspace=workspaces,
-        billing=BillingQueryService(session_factory),
+        billing=billing,
         organization=OrganizationService(settings),
+        media=media,
+        profile=profile,
     )

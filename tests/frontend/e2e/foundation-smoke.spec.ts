@@ -14,6 +14,15 @@ test("marketing shell renders and links to the other route groups", async ({ pag
   await expect(page.getByRole("heading", { name: "Admin" })).toBeVisible();
 });
 
+test("profile and media routes require a session", async ({ page }) => {
+  await page.goto("/onboarding");
+  await expect(page).toHaveURL(/\/login\?return=/);
+  await page.goto("/workspaces/00000000-0000-7000-8000-000000000001/profile");
+  await expect(page).toHaveURL(/\/login\?return=/);
+  await page.goto("/workspaces/00000000-0000-7000-8000-000000000001/media");
+  await expect(page).toHaveURL(/\/login\?return=/);
+});
+
 test("public site route stays unpublished", async ({ page }) => {
   await page.goto("/_sites/example");
   await expect(page.getByRole("heading", { name: "Portfolio unpublished" })).toBeVisible();
