@@ -26,6 +26,28 @@ main {
   padding: var(--studio-space-6);
 }
 
+main.studio-wide {
+  max-width: 72rem;
+}
+
+header {
+  padding: var(--studio-space-4) var(--studio-space-6) 0;
+}
+
+.preview-frame {
+  border: 1px solid CanvasText;
+  height: 28rem;
+  overflow: hidden;
+}
+
+.draft-preview {
+  padding: var(--studio-space-4);
+}
+
+.draft-preview h2 {
+  color: var(--draft-accent, CanvasText);
+}
+
 nav ul {
   display: flex;
   flex-wrap: wrap;

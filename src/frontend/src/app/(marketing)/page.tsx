@@ -5,8 +5,8 @@ export default function MarketingHome() {
     <main>
       <h1>Portfolio Builder</h1>
       <p>
-        Engineering foundation shell. Career profiles, portfolios, and resumes are
-        later milestones. This page does not call a database or an AI provider.
+        Build a draft portfolio from the facts already in your profile. Publishing a
+        public site is a later step. This page does not call a database.
       </p>
       <nav aria-label="Foundation shells">
         <ul>
@@ -15,6 +15,9 @@ export default function MarketingHome() {
           </li>
           <li>
             <Link href="/register">Create an account</Link>
+          </li>
+          <li>
+            <Link href="/templates">Templates</Link>
           </li>
           <li>
             <Link href="/pricing">Pricing</Link>

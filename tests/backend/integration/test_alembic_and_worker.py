@@ -40,7 +40,7 @@ def test_single_empty_head_round_trips() -> None:
     heads = _alembic("heads")
     assert heads.returncode == 0, heads.stderr
     head_lines = [line for line in heads.stdout.splitlines() if "(head)" in line]
-    assert head_lines == ["0003_m2_profile_and_media (head)"]
+    assert head_lines == ["0004_m3_templates_and_drafts (head)"]
     check = _alembic("check")
     assert check.returncode == 0, check.stdout + check.stderr
     down = _alembic("downgrade", "base")
@@ -69,7 +69,11 @@ async def test_upgrade_creates_m2_profile_and_media_tables() -> None:
     assert "billing_plans" in names
     assert "profile_experiences" in names
     assert "media_assets" in names
-    assert "portfolios" not in names
+    assert "templates" in names
+    assert "template_versions" in names
+    assert "portfolios" in names
+    assert "portfolio_section_configs" in names
+    assert "cms_review_comments" in names
 
 
 async def test_worker_executes_noop_health_task() -> None:

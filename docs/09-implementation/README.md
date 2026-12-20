@@ -1,6 +1,6 @@
 # Phase 9: Iterative Feature Implementation
 
-**Status:** `M2 submitted for review` (`DOC-P9-02`). `M1` is merged. The Phase 9 gate is not closed.  
+**Status:** `M3 submitted for review` (`DOC-P9-03`). `M1` and `M2` are merged. The Phase 9 gate is not closed.  
 **Prerequisites:** Approved Phase 8 Engineering Foundation
 
 ## Purpose
@@ -10,7 +10,7 @@ Track iterative vertical-slice implementation of Portfolio Builder modules insid
 - Module implementation notes, architectural decision updates, and milestone completion records covering:
   1. `Identity`, `Authorization`, and `Workspace` foundation
   2. `Professional Profile` canonical CRUD and media integration (`DOC-P9-02`)
-  3. `Templates` catalog and `Portfolio` draft/preview engine
+  3. `Templates` catalog and `Portfolio` draft/preview engine (`DOC-P9-03`)
   4. `Publishing` snapshots and multi-mode routing (path, subdomain, custom domain)
   5. `Resume` builder, versioning, and document export
   6. `AI` provider abstraction, grounded suggestions, and `Reject / Edit / Approve` workflow

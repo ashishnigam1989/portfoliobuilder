@@ -1,1 +1,1 @@
-"""Framework-free domain layer. No product types in M0."""
+"""Template domain rules. No framework imports."""
