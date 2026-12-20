@@ -1,11 +1,12 @@
 # Open Questions Register
 
 **Project:** Portfolio Builder (`ashishnigam1989/portfoliobuilder`)  
-**Last Updated:** 2026-12-19  
+**Last Updated:** 2026-12-20  
 **Governance Rule:** Any item marked `Open` requires an explicit decision from the Engineering Lead before code, database migrations, or irreversible design commitments depend on it. Agents and contributors must **never** silently guess or hardcode answers to `Open` questions.  
 **Phase 2 Traceability:** Detailed Phase 2 requirement seams, impact analysis, and recommended options for Engineering Lead review are mapped in [`docs/02-product-requirements/05-Non-Functional-Requirements-and-Traceability.md`](../02-product-requirements/05-Non-Functional-Requirements-and-Traceability.md#3-open-questions-impact-analysis-and-phase-gate-decision-guide).  
 **Phase 4 Schema Seams:** Non-destructive physical PostgreSQL schema seams keeping all unresolved `Open` items configurable without table rewrites are mapped in [`docs/04-database-design/01-Domain-ERD-and-Schema-Architecture.md`](../04-database-design/01-Domain-ERD-and-Schema-Architecture.md#5-configurable-schema-seams-for-open-questions-zero-silent-closures).  
-**Phase 5 API Seams:** Runtime-configurable `/api/v1` endpoint, policy, and payload seams preserving all `40` `Open` items without breaking contract changes are mapped in [`docs/05-api-design/06-Endpoint-Catalog-and-Traceability-Matrix.md`](../05-api-design/06-Endpoint-Catalog-and-Traceability-Matrix.md#4-configurable-api-seams-for-unresolved-open-questions-zero-silent-closures).
+**Phase 5 API Seams:** Runtime-configurable `/api/v1` endpoint, policy, and payload seams preserving previously registered `Open` items without breaking contract changes are mapped in [`docs/05-api-design/06-Endpoint-Catalog-and-Traceability-Matrix.md`](../05-api-design/06-Endpoint-Catalog-and-Traceability-Matrix.md#4-configurable-api-seams-for-unresolved-open-questions-zero-silent-closures).  
+**Phase 6 UX Seams:** Screen, token, and component seams for every `Open` item, including new `OQ-UX-01`..`OQ-UX-04`, are mapped in [`docs/06-ui-ux/02-Design-System-Tokens-and-Accessible-Components.md`](../06-ui-ux/02-Design-System-Tokens-and-Accessible-Components.md#2-open-ux-questions-zero-silent-closures) and [`docs/06-ui-ux/07-Screen-to-Endpoint-Traceability.md`](../06-ui-ux/07-Screen-to-Endpoint-Traceability.md#6-open-question-seams-preserved-by-the-ui).
 
 ---
 
@@ -58,9 +59,9 @@ On 2026-12-19, Engineering Lead Ashish Nigam confirmed (`ADR-002`) that Portfoli
 
 | ID | Question | Target Phase | Status | Notes & Phase 2 Traceability |
 |---|---|---|---|---|
-| `OQ-TPL-01` | How many starter templates and which persona categories (developer, designer, student, fresher, consultant, freelancer, business owner, general) must ship in MVP? | Phase 2 / 6 | `Open` | Guides Phase 6 UI/UX and template token scope. Persona categories defined in `FR-TPL-01`, `DOC-P2-04` Sec. 3.1. |
+| `OQ-TPL-01` | How many starter templates and which persona categories (developer, designer, student, fresher, consultant, freelancer, business owner, general) must ship in MVP? | Phase 2 / 6 | `Open` | Guides Phase 6 UI/UX and template token scope. Persona categories defined in `FR-TPL-01`, `DOC-P2-04` Sec. 3.1. Phase 6 renders the catalog and does not set a count (`DOC-P6-02` Sec. 4, `DOC-P6-05` Sec. 2). |
 | `OQ-TPL-02` | How are templates authored and packaged internally (structured JSON/schema + first-party component renderers vs sandboxed custom HTML/CSS templates)? | Phase 3 | `Open` | Security and rendering performance depend on avoiding untrusted script execution (`FR-TPL-02`, `NFR-SEC-04`). |
-| `OQ-TPL-03` | What level of visual customization is exposed to end users (curated color/font presets vs granular spacing/section/custom CSS controls)? | Phase 2 / 6 | `Open` | Balances brand flexibility against visual quality guarantees. Token contract modeled in `FR-TPL-02`, `DOC-P2-04` Sec. 3.1. |
+| `OQ-TPL-03` | What level of visual customization is exposed to end users (curated color/font presets vs granular spacing/section/custom CSS controls)? | Phase 2 / 6 | `Open` | Balances brand flexibility against visual quality guarantees. Token contract modeled in `FR-TPL-02`, `DOC-P2-04` Sec. 3.1. Phase 6 theme UI edits only `ThemeTokensPayloadV1` fields present on the template schema (`DOC-P6-02` Sec. 4). |
 | `OQ-TPL-04` | When a template receives a minor bugfix vs a breaking layout update, are published portfolios auto-upgraded on minor versions or strictly pinned until user republish? | Phase 3 / 4 | `Open` | Impacts `TemplateVersions` and `PublishedVersions` schema (`FR-TPL-03`, `FR-ADM-01`); both `template_id` and immutable `template_version_id` (`semver`) stored in `portfolios` and `published_versions` (`DOC-P4-02` Sec. 5.2, 6.1, 6.3). |
 
 ---
@@ -81,7 +82,7 @@ On 2026-12-19, Engineering Lead Ashish Nigam confirmed (`ADR-002`) that Portfoli
 | ID | Question | Target Phase | Status | Notes & Phase 2 Traceability |
 |---|---|---|---|---|
 | `OQ-RES-01` | Which resume export/output formats are required in MVP (ATS-friendly PDF, DOCX, shareable hosted web resume URL, or multiple)? | Phase 2 / 3 | `Open` | Impacts server-side document generation stack in Phase 3 (`FR-RES-04`, `UJ-06`); `resume_export_artifacts.export_format` supports `PDF` and `DOCX` (`DOC-P4-02` Sec. 7.2). |
-| `OQ-RES-02` | How many distinct resume templates/layouts are required in MVP, and what page-fitting / ATS-compatibility rules apply? | Phase 2 / 6 | `Open` | ATS structural integrity rules specified in `FR-RES-02` and `DOC-P2-04` Sec. 4.1. |
+| `OQ-RES-02` | How many distinct resume templates/layouts are required in MVP, and what page-fitting / ATS-compatibility rules apply? | Phase 2 / 6 | `Open` | ATS structural integrity rules specified in `FR-RES-02` and `DOC-P2-04` Sec. 4.1. Phase 6 layout picker renders `template_kind = RESUME` rows and does not set a count (`DOC-P6-06` Sec. 2). |
 | `OQ-RES-03` | Are saved `ResumeVersions` immutable snapshots of selected profile data at save time, live-linked views of current profile data, or user-selectable per version? | Phase 2 / 4 | `Open` | Immutable historical snapshot baseline proposed in `FR-RES-03`, `DOC-P2-04` Sec. 4.1, and `resume_versions` (`ResumeSnapshotV1`, `DOC-P4-02` Sec. 7.2, `DOC-P4-04` Sec. 3.5). |
 | `OQ-RES-04` | Is AI job-description tailoring (pasting a target job description to suggest bullet prioritization/phrasing without fabricating skills) in MVP or post-MVP (`Future`)? | Phase 2 | `Open` | Grounded anti-fabrication tailoring contract modeled conditionally in `FR-AI-04`, `UJ-06`, and `DOC-P2-04` Sec. 5.1. |
 
@@ -152,3 +153,16 @@ On 2026-12-19, Engineering Lead Ashish Nigam confirmed (`ADR-002`) that Portfoli
 | `OQ-OPS-02` | What are the exact account deletion, workspace archival, published-URL takedown, and AI log retention SLAs when a user requests data erasure? | Phase 2 / 4 | `Open` | Cascade requirements modeled in `FR-IDN-04`, `FR-WS-03`, `FR-MED-02`, `NFR-PRIV-03`, and two-phase GDPR/DPDP erasure & retention schedule in `DOC-P4-06` Sec. 3 & 5.2. |
 | `OQ-OPS-03` | What abuse-prevention and content-moderation controls are required on public portfolios (spam/phishing reporting, prohibited content takedown, automated link scanning)? | Phase 2 / 12 | `Open` | Emergency URL suspension and audited moderation workflow specified in `FR-ADM-02`, `UJ-10`, and `moderation_cases` (`DOC-P4-02` Sec. 11.2). |
 | `OQ-OPS-04` | What target RTO (Recovery Time Objective), RPO (Recovery Point Objective), and uptime SLO apply for public portfolio serving vs authoring dashboard? | Phase 3 / 12 | `Open` | Proposed baseline SLOs (`99.9%` public / `99.5%` studio, `RPO <= 1h`, `RTO <= 4h`) documented in `NFR-REL-02..03` for confirmation. |
+
+---
+
+## 23.13 UI/UX Design System (`OQ-UX`)
+
+Phase 6 adds these questions. Each stays `Open`. Screen and token seams are in `DOC-P6-02` Sec. 2 and `DOC-P6-07` Sec. 6. Closing one of them does not require a schema migration or an `/api/v1` break.
+
+| ID | Question | Target Phase | Status | Notes & Phase 6 Traceability |
+|---|---|---|---|---|
+| `OQ-UX-01` | What is the locked studio and marketing visual brand (wordmark, accent color, and type pairing) after the product name is confirmed? | Phase 6 | `Open` | Depends on `OQ-PROD-01`. Phase 6 names semantic studio tokens and contrast floors only (`DOC-P6-02` Sec. 3). Sample colors are non-normative. |
+| `OQ-UX-02` | Which accessible headless component library will bind the Phase 6 behavior contracts in Phase 8 (for example React Aria, Radix, or Base UI)? | Phase 6 / 8 | `Open` | Keyboard, name, role, and focus behavior are specified in `DOC-P6-02` Sec. 6. The library binding is not selected. |
+| `OQ-UX-03` | What default studio color mode (`LIGHT`, `DARK`, or `SYSTEM`) and density (`COMFORTABLE` or `COMPACT`) apply to a first-run user? | Phase 6 | `Open` | Both modes and both densities are user-selectable (`DOC-P6-02` Sec. 3). Public portfolio `color_mode` stays on `ThemeTokensPayloadV1` and is independent of this default. |
+| `OQ-UX-04` | Which decorative motion and illustration treatments ship on public templates beyond the WCAG reduced-motion floor? | Phase 6 | `Open` | `prefers-reduced-motion` support is required (`NFR-A11Y-01`, `DOC-P6-02` Sec. 7). Decorative motion remains unset. |

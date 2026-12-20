@@ -1,7 +1,7 @@
 # Delivery Roadmap and Phase Review Gates (Phases 0-14)
 
 **Project:** Portfolio Builder (`ashishnigam1989/portfoliobuilder`)  
-**Last Updated:** 2026-12-19
+**Last Updated:** 2026-12-20
 
 Portfolio Builder follows a structured 15-phase lifecycle (`Phase 0` through `Phase 14`). No contributor or AI coding agent may skip a phase or begin downstream implementation before the upstream Engineering Lead review gate is formally approved in Git.
 
@@ -17,7 +17,7 @@ Portfolio Builder follows a structured 15-phase lifecycle (`Phase 0` through `Ph
 | **Phase 3** | System Architecture Design | `docs/03-system-architecture/` | **Approved & Merged** | Engineering Lead (Merged 2026-12-19) |
 | **Phase 4** | Database Design | `docs/04-database-design/` | **Approved & Merged** | Engineering Lead (Merged 2026-12-19) |
 | **Phase 5** | API & Integration Design | `docs/05-api-design/` | **In Review (Pending Phase 5 Gate Approval)** | Engineering Lead |
-| **Phase 6** | UI/UX Design & Wireframes | `docs/06-ui-ux/` | `Pending Phase Gate` | Engineering Lead |
+| **Phase 6** | UI/UX Design & Wireframes | `docs/06-ui-ux/` | **In Review (Pending Phase 6 Gate Approval)** | Engineering Lead |
 | **Phase 7** | Development Planning & Backlog | `docs/07-development-planning/` | `Pending Phase Gate` | Engineering Lead |
 | **Phase 8** | Engineering Foundation & Setup | `docs/08-development-setup/` | `Pending Phase Gate` | Engineering Lead |
 | **Phase 9** | Feature Implementation | `docs/09-implementation/` | `Pending Phase Gate` | Engineering Lead |
@@ -101,11 +101,15 @@ Portfolio Builder follows a structured 15-phase lifecycle (`Phase 0` through `Ph
 ### Phase 6: UI/UX Design & Wireframe Specification
 - **Purpose:** Define information architecture, navigation, responsive layouts, profile/portfolio/resume authoring UX, side-by-side AI suggestion review UI (`Reject / Edit / Approve`), publishing/domain setup wizard, and initial starter template specifications.
 - **Expected Outputs (`docs/06-ui-ux/`):**
-  - Sitemap, Navigation & Workspace Switcher Flows
-  - Screen-by-Screen Wireframes / Component Specifications
-  - AI Suggestion Review Interaction Specification
-  - Starter Template Design Tokens & Accessibility Standards (WCAG AA targets)
-- **Review Gate Criteria:** Engineering Lead approves UX flows and editor patterns.
+  - [`README.md`](../06-ui-ux/README.md) - Phase 6 deliverable index and gate checklist
+  - [`01-Nextjs-Information-Architecture-and-Navigation.md`](../06-ui-ux/01-Nextjs-Information-Architecture-and-Navigation.md) - App Router route groups, host split, studio and org navigation (`DOC-P6-01`)
+  - [`02-Design-System-Tokens-and-Accessible-Components.md`](../06-ui-ux/02-Design-System-Tokens-and-Accessible-Components.md) - Semantic tokens, `ThemeTokensPayloadV1` binding, WCAG 2.1 AA checklist, open `OQ-UX-*` seams (`DOC-P6-02`)
+  - [`03-Onboarding-Import-and-Profile-Editor.md`](../06-ui-ux/03-Onboarding-Import-and-Profile-Editor.md) - Onboarding, staging-first import, 18-section profile editor (`DOC-P6-03`)
+  - [`04-AI-Suggestion-Review-UX.md`](../06-ui-ux/04-AI-Suggestion-Review-UX.md) - Human-approval diff for `Reject` / `Edit + Approve` / `Approve` (`DOC-P6-04`)
+  - [`05-Portfolio-Studio-Publishing-and-Public-SEO.md`](../06-ui-ux/05-Portfolio-Studio-Publishing-and-Public-SEO.md) - Lossless template switch, 3-mode DNS wizard, public SEO/OG (`DOC-P6-05`)
+  - [`06-Resume-Studio-B2B-Cohort-and-Billing-UX.md`](../06-ui-ux/06-Resume-Studio-B2B-Cohort-and-Billing-UX.md) - Resume Studio, B2B cohort console, Razorpay/Stripe checkout (`DOC-P6-06`)
+  - [`07-Screen-to-Endpoint-Traceability.md`](../06-ui-ux/07-Screen-to-Endpoint-Traceability.md) - `SCR-*` to `operationId` matrix (`DOC-P6-07`)
+- **Review Gate Criteria:** Engineering Lead approves UX flows, component states, template token slots, and screen-to-endpoint traceability before Phase 7 backlog planning.
 
 ### Phase 7: Development Planning & Sequenced Backlog
 - **Purpose:** Break approved Phase 2-6 designs into small, dependency-ordered vertical slices, epics, stories, and automated verification tasks.
