@@ -2418,6 +2418,36 @@
         "title": "PublicationPatch",
         "type": "object"
       },
+      "PublishBody": {
+        "additionalProperties": false,
+        "properties": {
+          "release_note": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Release Note"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version"
+          }
+        },
+        "title": "PublishBody",
+        "type": "object"
+      },
       "ReadinessChecks": {
         "additionalProperties": false,
         "properties": {
@@ -2550,6 +2580,32 @@
           "ordered_ids"
         ],
         "title": "ReorderBody",
+        "type": "object"
+      },
+      "RollbackBody": {
+        "additionalProperties": false,
+        "properties": {
+          "source_version_number": {
+            "minimum": 1.0,
+            "title": "Source Version Number",
+            "type": "integer"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version"
+          }
+        },
+        "required": [
+          "source_version_number"
+        ],
+        "title": "RollbackBody",
         "type": "object"
       },
       "SectionWrite": {
@@ -3053,6 +3109,62 @@
         "title": "SkillPatch",
         "type": "object"
       },
+      "SlugClaimBody": {
+        "additionalProperties": false,
+        "properties": {
+          "enable_path_mode": {
+            "default": true,
+            "title": "Enable Path Mode",
+            "type": "boolean"
+          },
+          "enable_subdomain_mode": {
+            "default": true,
+            "title": "Enable Subdomain Mode",
+            "type": "boolean"
+          },
+          "slug": {
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Slug",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug"
+        ],
+        "title": "SlugClaimBody",
+        "type": "object"
+      },
+      "SlugModesBody": {
+        "additionalProperties": false,
+        "properties": {
+          "enable_path_mode": {
+            "title": "Enable Path Mode",
+            "type": "boolean"
+          },
+          "enable_subdomain_mode": {
+            "title": "Enable Subdomain Mode",
+            "type": "boolean"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version"
+          }
+        },
+        "required": [
+          "enable_path_mode",
+          "enable_subdomain_mode"
+        ],
+        "title": "SlugModesBody",
+        "type": "object"
+      },
       "SocialLinkCreate": {
         "additionalProperties": false,
         "properties": {
@@ -3480,6 +3592,24 @@
         "title": "TokenRequest",
         "type": "object"
       },
+      "UnpublishBody": {
+        "additionalProperties": false,
+        "properties": {
+          "version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version"
+          }
+        },
+        "title": "UnpublishBody",
+        "type": "object"
+      },
       "UpdateMeRequest": {
         "additionalProperties": false,
         "properties": {
@@ -3753,10 +3883,10 @@
     }
   },
   "info": {
-    "summary": "Authoritative HTTP contract for Portfolio Builder. M3 adds the template catalog, portfolio drafts, and studio preview.",
+    "summary": "Authoritative HTTP contract for Portfolio Builder. M4 publishes immutable Mode A and Mode B snapshots.",
     "title": "Portfolio Builder Modular Monolith API",
     "version": "0.0.0",
-    "x-api-phase": "M3 templates, drafts, and studio chrome"
+    "x-api-phase": "M4 publish mode A and mode B"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -4369,6 +4499,79 @@
         "summary": "Create Invitation",
         "tags": [
           "organization"
+        ]
+      }
+    },
+    "/api/v1/public/portfolios/resolve": {
+      "get": {
+        "operationId": "publishing_resolve_public_portfolio",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "mode",
+            "required": true,
+            "schema": {
+              "pattern": "^(PATH|SUBDOMAIN|CUSTOM_DOMAIN)$",
+              "title": "Mode",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "slug",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Slug"
+            }
+          },
+          {
+            "in": "query",
+            "name": "hostname",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Hostname"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Resolve Portfolio",
+        "tags": [
+          "publishing"
         ]
       }
     },
@@ -6357,6 +6560,247 @@
         ]
       }
     },
+    "/api/v1/workspaces/{workspace_id}/portfolios/{portfolio_id}/publish": {
+      "post": {
+        "operationId": "publishing_publish_portfolio",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "portfolio_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Portfolio Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublishBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Publish Portfolio",
+        "tags": [
+          "publishing"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspace_id}/portfolios/{portfolio_id}/published-versions": {
+      "get": {
+        "operationId": "publishing_list_published_versions",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "portfolio_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Portfolio Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Publishing List Published Versions",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Versions",
+        "tags": [
+          "publishing"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspace_id}/portfolios/{portfolio_id}/published-versions/{version_number}": {
+      "get": {
+        "operationId": "publishing_get_published_version",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "portfolio_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Portfolio Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "version_number",
+            "required": true,
+            "schema": {
+              "title": "Version Number",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Publishing Get Published Version",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Version",
+        "tags": [
+          "publishing"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspace_id}/portfolios/{portfolio_id}/rollback": {
+      "post": {
+        "operationId": "publishing_rollback_portfolio",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "portfolio_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Portfolio Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RollbackBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Rollback Portfolio",
+        "tags": [
+          "publishing"
+        ]
+      }
+    },
     "/api/v1/workspaces/{workspace_id}/portfolios/{portfolio_id}/sections": {
       "put": {
         "operationId": "portfolio_put_sections",
@@ -6497,6 +6941,174 @@
         ]
       }
     },
+    "/api/v1/workspaces/{workspace_id}/portfolios/{portfolio_id}/slug": {
+      "delete": {
+        "operationId": "publishing_release_slug",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "portfolio_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Portfolio Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Release Slug",
+        "tags": [
+          "publishing"
+        ]
+      },
+      "patch": {
+        "operationId": "publishing_update_slug_modes",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "portfolio_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Portfolio Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SlugModesBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Publishing Update Slug Modes",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update Slug Modes",
+        "tags": [
+          "publishing"
+        ]
+      },
+      "post": {
+        "operationId": "publishing_claim_or_rename_slug",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "portfolio_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Portfolio Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SlugClaimBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Claim Slug",
+        "tags": [
+          "publishing"
+        ]
+      }
+    },
     "/api/v1/workspaces/{workspace_id}/portfolios/{portfolio_id}/switch-template": {
       "post": {
         "operationId": "portfolio_switch_template",
@@ -6559,6 +7171,71 @@
         "summary": "Switch Template",
         "tags": [
           "portfolio"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspace_id}/portfolios/{portfolio_id}/unpublish": {
+      "post": {
+        "operationId": "publishing_unpublish_portfolio",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "portfolio_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Portfolio Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UnpublishBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Publishing Unpublish Portfolio",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Unpublish Portfolio",
+        "tags": [
+          "publishing"
         ]
       }
     },
@@ -11009,6 +11686,107 @@
         ]
       }
     },
+    "/api/v1/workspaces/{workspace_id}/slugs": {
+      "get": {
+        "operationId": "publishing_list_workspace_slugs",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Publishing List Workspace Slugs",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Slugs",
+        "tags": [
+          "publishing"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspace_id}/slugs/check": {
+      "get": {
+        "operationId": "publishing_check_slug_availability",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "maxLength": 80,
+              "minLength": 1,
+              "title": "Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Publishing Check Slug Availability",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Check Slug",
+        "tags": [
+          "publishing"
+        ]
+      }
+    },
     "/health/live": {
       "get": {
         "description": "Process is up. This probe does not touch PostgreSQL or Redis.",
@@ -11060,6 +11838,52 @@
         "summary": "Readiness",
         "tags": [
           "health"
+        ]
+      }
+    },
+    "/internal/v1/domains/tls-allow": {
+      "get": {
+        "operationId": "internal_check_tier2_tls_allow",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "domain",
+            "required": true,
+            "schema": {
+              "maxLength": 253,
+              "minLength": 1,
+              "title": "Domain",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Internal Check Tier2 Tls Allow",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Tls Allow",
+        "tags": [
+          "publishing-internal"
         ]
       }
     }

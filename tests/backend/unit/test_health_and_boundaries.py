@@ -46,6 +46,12 @@ def test_metadata_registers_m2_tables() -> None:
     assert "portfolio_item_selections" in names
     assert "portfolio_copy_overrides" in names
     assert "cms_review_comments" in names
+    assert "published_versions" in names
+    assert "slug_reservations" in names
+    assert "custom_domains" in names
+    assert "shared_access_links" in names
+    assert "publishing_cache_outbox" in names
+    assert "system_reserved_handles" in names
 
 
 def test_strict_request_rejects_unknown_fields() -> None:
@@ -110,6 +116,7 @@ def test_worker_registers_m2_jobs_and_leaves_later_jobs_deferred() -> None:
     assert "validate_and_finalize_media" in registered
     assert "purge_deleted_media" in registered
     assert "parse_staged_resume_import" in registered
+    assert "invalidate_edge_caches" in registered
     assert len(WorkerSettings.cron_jobs) == 3
     assert "process_billing_webhook" in DEFERRED_JOBS
     assert "cron_rollup_analytics" in DEFERRED_CRONS

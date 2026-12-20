@@ -27,6 +27,7 @@ from app.modules.portfolio.application.service import PortfolioService
 from app.modules.profile.application.commands import ProfileService
 from app.modules.profile.application.service import ProfileShellService
 from app.modules.profile.domain.documents import NarrativeRejected
+from app.modules.publishing.application.service import PublishingService
 from app.modules.templates.application.service import TemplateCatalogService
 from app.modules.templates.application.tokens import (
     ThemeRejected,
@@ -164,6 +165,7 @@ class Runtime:
     profile: ProfileService
     templates: TemplateCatalogService
     portfolio: PortfolioService
+    publishing: PublishingService
     cms: CmsService
 
 
@@ -204,6 +206,19 @@ def build_runtime(settings: Settings, engine: AsyncEngine, redis_cache: Redis) -
         sanitize_narrative,
         ThemeTokenAdapter(),
     )
+    publishing = PublishingService(
+        session_factory,
+        settings,
+        workspaces,
+        billing,
+        role_allows,
+        portfolio,
+        profile,
+        media,
+        audit,
+        queue,
+        redis_cache,
+    )
     cms = CmsService(session_factory, WorkspaceHeaderAdapter(workspaces), profile, portfolio)
     identity = IdentityService(
         session_factory,
@@ -226,5 +241,6 @@ def build_runtime(settings: Settings, engine: AsyncEngine, redis_cache: Redis) -
         profile=profile,
         templates=templates,
         portfolio=portfolio,
+        publishing=publishing,
         cms=cms,
     )

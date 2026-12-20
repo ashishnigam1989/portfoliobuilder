@@ -5,7 +5,7 @@ import { classifyHost } from "./lib/host-class";
 
 /**
  * Classify the viewer host before App Router renders.
- * Public hosts render the unpublished shell until M4 calls the resolver.
+ * Public hosts rewrite to the snapshot renderer. The renderer calls the public resolver.
  * Cookie and Authorization are removed on that rewrite.
  */
 export function proxy(request: NextRequest) {

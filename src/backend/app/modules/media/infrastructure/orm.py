@@ -93,6 +93,12 @@ class PublishedMediaPin(Base):
             name="fk_published_media_pins_asset",
             ondelete="RESTRICT",
         ),
+        ForeignKeyConstraint(
+            ["workspace_id", "published_version_id"],
+            ["published_versions.workspace_id", "published_versions.id"],
+            name="fk_published_media_pins_version",
+            ondelete="CASCADE",
+        ),
     )
 
     id: Mapped[UUID] = uuid_pk()

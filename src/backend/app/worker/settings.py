@@ -14,6 +14,7 @@ from app.wiring import build_runtime
 from app.worker.tasks import (
     execute_workspace_purge,
     generate_workspace_export,
+    invalidate_edge_caches,
     maintain_audit_partitions,
     noop_health_task,
     parse_staged_resume_import,
@@ -53,6 +54,7 @@ class WorkerSettings:
         validate_and_finalize_media,
         purge_deleted_media,
         parse_staged_resume_import,
+        invalidate_edge_caches,
     ]
     cron_jobs: ClassVar[list[object]] = [
         cron(purge_expired_auth_material, hour=3, minute=15),
