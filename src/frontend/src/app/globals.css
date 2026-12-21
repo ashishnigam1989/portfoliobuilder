@@ -9,6 +9,8 @@
   --studio-space-8: 4rem;
   --studio-radius-sm: 4px;
   --studio-radius-md: 8px;
+  --studio-diff-remove: #f4c7c3;
+  --studio-diff-add: #cdeccd;
   color-scheme: light dark;
 }
 
@@ -90,8 +92,51 @@ button {
   color: CanvasText;
 }
 
+dialog.suggestion-review {
+  width: min(72rem, calc(100% - 2rem));
+  border: 1px solid CanvasText;
+  background: Canvas;
+  color: CanvasText;
+}
+
+.suggestion-columns,
+.suggestion-actions {
+  display: grid;
+  gap: var(--studio-space-4);
+}
+
+@media (min-width: 64rem) {
+  .suggestion-columns {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.diff-removed {
+  background: var(--studio-diff-remove);
+}
+
+.diff-added {
+  background: var(--studio-diff-add);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     scroll-behavior: auto;
+  }
+
+  .diff-removed,
+  .diff-added {
+    transition: none;
   }
 }

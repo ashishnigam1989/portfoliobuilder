@@ -11,8 +11,6 @@ from typing import Any
 # Names from DOC-P7-01 and DOC-P4-05. Values are the milestone that implements them.
 DEFERRED_JOBS: Mapping[str, str] = MappingProxyType(
     {
-        "expire_stale_ai_suggestions": "M6",
-        "rollup_ai_usage_metrics": "M6",
         "process_billing_webhook": "M8",
         "reconcile_subscriptions": "M8",
         "verify_custom_domain_dns": "M9",
@@ -111,6 +109,16 @@ async def invalidate_edge_caches(
         UUID(workspace_id), UUID(user_id), UUID(outbox_id)
     )
     return "ok"
+
+
+async def expire_stale_ai_suggestions(ctx: dict[str, Any]) -> str:
+    expired = await ctx["runtime"].ai.expire_due()
+    return str(expired)
+
+
+async def rollup_ai_usage_metrics(ctx: dict[str, Any]) -> str:
+    rolled = await ctx["runtime"].ai.rollup_usage()
+    return str(rolled)
 
 
 async def maintain_audit_partitions(ctx: dict[str, Any]) -> str:

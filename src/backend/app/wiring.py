@@ -1,6 +1,7 @@
 """Composition root. Module packages do not import their siblings."""
 
 from dataclasses import dataclass
+from uuid import UUID
 
 from arq import create_pool
 from arq.connections import RedisSettings
@@ -11,6 +12,8 @@ from app.core.config import Settings
 from app.core.db import build_session_factory
 from app.core.email import LogEmailDeliveryAdapter
 from app.core.problems import Problem
+from app.modules.ai.application.service import AIService
+from app.modules.ai.infrastructure.adapters.gateway import build_gateway
 from app.modules.audit.application.service import AuditLogWriter
 from app.modules.authorization.domain.permissions import permissions_for_role
 from app.modules.billing.application.service import BillingQueryService
@@ -23,11 +26,14 @@ from app.modules.identity.application.service import (
 )
 from app.modules.media.application.service import MediaService
 from app.modules.organization.application.service import OrganizationService
+from app.modules.portfolio.application import ai_text as portfolio_ai
 from app.modules.portfolio.application.service import PortfolioService
+from app.modules.profile.application import ai_text as profile_ai
 from app.modules.profile.application.commands import ProfileService
 from app.modules.profile.application.service import ProfileShellService
 from app.modules.profile.domain.documents import NarrativeRejected
 from app.modules.publishing.application.service import PublishingService
+from app.modules.resume.application import ai_text as resume_ai
 from app.modules.resume.application.service import ResumeService
 from app.modules.templates.application.service import TemplateCatalogService
 from app.modules.templates.application.tokens import (
@@ -135,6 +141,48 @@ class WorkspaceHeaderAdapter:
         }
 
 
+class CareerTextAdapter:
+    """Routes approved text to the module that owns the target row."""
+
+    async def read(
+        self,
+        session: AsyncSession,
+        workspace_id: UUID,
+        target: dict[str, object],
+    ) -> dict[str, object]:
+        domain = str(target["target_domain"])
+        if domain == "PROFILE":
+            return await profile_ai.read_profile_field(session, workspace_id, target)
+        if domain == "PORTFOLIO_OVERRIDE":
+            return await portfolio_ai.read_override(session, workspace_id, target)
+        if domain == "RESUME_OVERRIDE":
+            return await resume_ai.read_override(session, workspace_id, target)
+        raise Problem(422, "VALIDATION_ERROR", "Validation failed", "Unknown suggestion target.")
+
+    async def apply(
+        self,
+        session: AsyncSession,
+        workspace_id: UUID,
+        target: dict[str, object],
+        payload: dict[str, object],
+        expected_version: int,
+    ) -> int:
+        domain = str(target["target_domain"])
+        if domain == "PROFILE":
+            return await profile_ai.apply_profile_field(
+                session, workspace_id, target, payload, expected_version
+            )
+        if domain == "PORTFOLIO_OVERRIDE":
+            return await portfolio_ai.apply_override(
+                session, workspace_id, target, payload, expected_version
+            )
+        if domain == "RESUME_OVERRIDE":
+            return await resume_ai.apply_override(
+                session, workspace_id, target, payload, expected_version
+            )
+        raise Problem(422, "VALIDATION_ERROR", "Validation failed", "Unknown suggestion target.")
+
+
 class ThemeTokenAdapter:
     def validate(self, payload: dict[str, object], schema: dict[str, object]) -> dict[str, object]:
         try:
@@ -171,6 +219,7 @@ class Runtime:
     portfolio: PortfolioService
     publishing: PublishingService
     resume: ResumeService
+    ai: AIService
     cms: CmsService
 
 
@@ -234,6 +283,20 @@ def build_runtime(settings: Settings, engine: AsyncEngine, redis_cache: Redis) -
         queue,
         redis_cache,
     )
+    ai = AIService(
+        session_factory,
+        settings,
+        workspaces,
+        role_allows,
+        billing,
+        CareerTextAdapter(),
+        audit,
+        redis_cache,
+        build_gateway(
+            openai_api_key=settings.openai_api_key,
+            anthropic_api_key=settings.anthropic_api_key,
+        ),
+    )
     cms = CmsService(
         session_factory, WorkspaceHeaderAdapter(workspaces), profile, portfolio, resume
     )
@@ -260,5 +323,6 @@ def build_runtime(settings: Settings, engine: AsyncEngine, redis_cache: Redis) -
         portfolio=portfolio,
         publishing=publishing,
         resume=resume,
+        ai=ai,
         cms=cms,
     )

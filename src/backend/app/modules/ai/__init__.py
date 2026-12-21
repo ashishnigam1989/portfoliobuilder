@@ -1,1 +1,1 @@
-"""ai bounded context. M0 package shell. Product behavior arrives in a later milestone."""
+"""ai bounded context. M6 owns suggestion review, grounding, and usage."""
