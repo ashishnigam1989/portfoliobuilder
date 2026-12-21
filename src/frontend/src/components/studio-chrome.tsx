@@ -41,6 +41,9 @@ export function StudioChrome({ children }: { children: React.ReactNode }) {
                 <li>
                   <Link href={`/workspaces/${workspaceId}/settings`}>Settings</Link>
                 </li>
+                <li>
+                  <Link href={`/workspaces/${workspaceId}/audit`}>Audit</Link>
+                </li>
               </>
             ) : (
               <li>

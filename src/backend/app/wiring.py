@@ -12,8 +12,10 @@ from app.core.config import Settings
 from app.core.db import build_session_factory
 from app.core.email import LogEmailDeliveryAdapter
 from app.core.problems import Problem
+from app.modules.admin.application.service import AdminService
 from app.modules.ai.application.service import AIService
 from app.modules.ai.infrastructure.adapters.gateway import build_gateway
+from app.modules.audit.application.queries import AuditQueryService
 from app.modules.audit.application.service import AuditLogWriter
 from app.modules.authorization.domain.permissions import permissions_for_role
 from app.modules.billing.application.service import BillingQueryService
@@ -221,6 +223,8 @@ class Runtime:
     resume: ResumeService
     ai: AIService
     cms: CmsService
+    admin: AdminService
+    audit_query: AuditQueryService
 
 
 def build_runtime(settings: Settings, engine: AsyncEngine, redis_cache: Redis) -> Runtime:
@@ -309,6 +313,28 @@ def build_runtime(settings: Settings, engine: AsyncEngine, redis_cache: Redis) -
         WorkspaceDirectoryAdapter(workspaces),
         redis_cache,
     )
+
+    async def audit_access(user_id: UUID, workspace_id: UUID) -> str:
+        role = await workspaces.active_role(user_id, workspace_id)
+        if role is None:
+            return "missing"
+        if "audit:read_workspace" not in permissions_for_role(role):
+            return "denied"
+        return "ok"
+
+    admin = AdminService(
+        session_factory,
+        settings,
+        audit,
+        redis_cache,
+        queue,
+        identity.platform_role,
+    )
+    audit_query = AuditQueryService(
+        session_factory,
+        cursor_secret=settings.session_secret,
+        access=audit_access,
+    )
     return Runtime(
         settings=settings,
         session_factory=session_factory,
@@ -325,4 +351,6 @@ def build_runtime(settings: Settings, engine: AsyncEngine, redis_cache: Redis) -
         resume=resume,
         ai=ai,
         cms=cms,
+        admin=admin,
+        audit_query=audit_query,
     )

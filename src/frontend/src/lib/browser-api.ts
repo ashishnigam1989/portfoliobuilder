@@ -22,6 +22,13 @@ export function studioClient() {
   });
 }
 
+export function problemCode(error: unknown): string | null {
+  if (error && typeof error === "object" && "error_code" in error && typeof error.error_code === "string") {
+    return error.error_code;
+  }
+  return null;
+}
+
 export function problemMessage(error: unknown): string {
   if (error && typeof error === "object" && "detail" in error && typeof error.detail === "string") {
     return error.detail;

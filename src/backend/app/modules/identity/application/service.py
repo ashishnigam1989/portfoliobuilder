@@ -868,6 +868,14 @@ class IdentityService:
             )
         return {"status": status}
 
+    async def platform_role(self, user_id: UUID) -> str | None:
+        async with self._session_factory() as session, session.begin():
+            role = await session.scalar(
+                text("SELECT platform_role FROM users WHERE id = :id"),
+                {"id": user_id},
+            )
+        return role if isinstance(role, str) else None
+
     async def assert_platform_admin(self, user_id: UUID) -> None:
         async with self._session_factory() as session, session.begin():
             role = await session.scalar(

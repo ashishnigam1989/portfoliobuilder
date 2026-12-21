@@ -22,29 +22,36 @@ class AuditLogWriter:
         correlation_id: UUID,
         ip_prefix: str | None = None,
         metadata_json: str = '{"schema_version": 1}',
+        actor_type: str = "USER",
+        ticket_or_reason_code: str | None = None,
+        organization_id: UUID | None = None,
     ) -> None:
         await session.execute(
             text(
                 """
                 INSERT INTO audit_logs (
                     id, actor_type, actor_user_id, actor_role, workspace_id,
-                    action_key, target_entity_type, target_entity_id,
-                    correlation_id, ip_prefix, metadata_jsonb
+                    organization_id, action_key, target_entity_type, target_entity_id,
+                    ticket_or_reason_code, correlation_id, ip_prefix, metadata_jsonb
                 ) VALUES (
-                    :id, 'USER', :actor_user_id, :actor_role, :workspace_id,
-                    :action_key, :target_entity_type, :target_entity_id,
-                    :correlation_id, :ip_prefix, CAST(:metadata_json AS jsonb)
+                    :id, :actor_type, :actor_user_id, :actor_role, :workspace_id,
+                    :organization_id, :action_key, :target_entity_type, :target_entity_id,
+                    :ticket_or_reason_code, :correlation_id, :ip_prefix,
+                    CAST(:metadata_json AS jsonb)
                 )
                 """
             ),
             {
                 "id": uuid7(),
+                "actor_type": actor_type,
                 "actor_user_id": actor_user_id,
                 "actor_role": actor_role,
                 "workspace_id": workspace_id,
+                "organization_id": organization_id,
                 "action_key": action_key,
                 "target_entity_type": target_entity_type,
                 "target_entity_id": target_entity_id,
+                "ticket_or_reason_code": ticket_or_reason_code,
                 "correlation_id": correlation_id,
                 "ip_prefix": ip_prefix,
                 "metadata_json": metadata_json,

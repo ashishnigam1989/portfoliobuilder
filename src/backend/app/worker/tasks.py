@@ -121,6 +121,13 @@ async def rollup_ai_usage_metrics(ctx: dict[str, Any]) -> str:
     return str(rolled)
 
 
+async def audit_retention_noop(ctx: dict[str, Any]) -> str:
+    """Scheduled hook only. Archive compaction stays future while retention SLAs are open."""
+
+    del ctx
+    return "noop"
+
+
 async def maintain_audit_partitions(ctx: dict[str, Any]) -> str:
     from sqlalchemy import text
 

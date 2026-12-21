@@ -1,6 +1,47 @@
 {
   "components": {
     "schemas": {
+      "AbuseReportRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "reason_category": {
+            "enum": [
+              "PHISHING",
+              "MALWARE",
+              "IMPERSONATION",
+              "ILLEGAL_CONTENT",
+              "SPAM",
+              "OTHER"
+            ],
+            "title": "Reason Category",
+            "type": "string"
+          },
+          "reported_url": {
+            "maxLength": 500,
+            "minLength": 8,
+            "title": "Reported Url",
+            "type": "string"
+          },
+          "reporter_notes": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reporter Notes"
+          }
+        },
+        "required": [
+          "reported_url",
+          "reason_category"
+        ],
+        "title": "AbuseReportRequest",
+        "type": "object"
+      },
       "AccountDeletionRequest": {
         "additionalProperties": false,
         "properties": {
@@ -1598,6 +1639,38 @@
         "title": "LoginRequest",
         "type": "object"
       },
+      "ModerationActionRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "enum": [
+              "SUSPEND_PORTFOLIO",
+              "DISMISS",
+              "RESTORE_PORTFOLIO"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "resolution_justification": {
+            "maxLength": 1000,
+            "minLength": 10,
+            "title": "Resolution Justification",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 1.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version",
+          "action",
+          "resolution_justification"
+        ],
+        "title": "ModerationActionRequest",
+        "type": "object"
+      },
       "OAuthCallbackRequest": {
         "additionalProperties": false,
         "properties": {
@@ -2649,6 +2722,46 @@
         "title": "ReorderBody",
         "type": "object"
       },
+      "ReservedHandleCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "category": {
+            "maxLength": 32,
+            "minLength": 2,
+            "title": "Category",
+            "type": "string"
+          },
+          "handle": {
+            "maxLength": 63,
+            "minLength": 2,
+            "title": "Handle",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 200,
+            "minLength": 3,
+            "title": "Reason",
+            "type": "string"
+          },
+          "reservation_scope": {
+            "default": "BOTH",
+            "enum": [
+              "BOTH",
+              "PATH_ONLY",
+              "SUBDOMAIN_ONLY"
+            ],
+            "title": "Reservation Scope",
+            "type": "string"
+          }
+        },
+        "required": [
+          "handle",
+          "category",
+          "reason"
+        ],
+        "title": "ReservedHandleCreate",
+        "type": "object"
+      },
       "ResumeCreate": {
         "additionalProperties": false,
         "properties": {
@@ -3558,6 +3671,107 @@
           "target_template_id"
         ],
         "title": "SwitchTemplateBody",
+        "type": "object"
+      },
+      "TemplateCreateRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "description": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Description",
+            "type": "string"
+          },
+          "display_name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Display Name",
+            "type": "string"
+          },
+          "persona_category": {
+            "enum": [
+              "STUDENT_FRESHER",
+              "DEVELOPER",
+              "DESIGNER",
+              "PROFESSIONAL_EXECUTIVE",
+              "FREELANCER_AGENCY",
+              "CONSULTANT",
+              "FOUNDER",
+              "MINIMAL_GENERAL"
+            ],
+            "title": "Persona Category",
+            "type": "string"
+          },
+          "slug": {
+            "maxLength": 64,
+            "minLength": 3,
+            "title": "Slug",
+            "type": "string"
+          },
+          "template_kind": {
+            "enum": [
+              "PORTFOLIO",
+              "RESUME"
+            ],
+            "title": "Template Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "template_kind",
+          "display_name",
+          "description",
+          "persona_category"
+        ],
+        "title": "TemplateCreateRequest",
+        "type": "object"
+      },
+      "TemplateStatusRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "enum": [
+              "ACTIVE",
+              "DEPRECATED",
+              "ARCHIVED"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 1.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version",
+          "status"
+        ],
+        "title": "TemplateStatusRequest",
+        "type": "object"
+      },
+      "TemplateVersionRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "semver": {
+            "maxLength": 32,
+            "minLength": 5,
+            "title": "Semver",
+            "type": "string"
+          },
+          "source_template_version_id": {
+            "format": "uuid",
+            "title": "Source Template Version Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "semver",
+          "source_template_version_id"
+        ],
+        "title": "TemplateVersionRequest",
         "type": "object"
       },
       "TestimonialCreate": {
@@ -4590,10 +4804,10 @@
     }
   },
   "info": {
-    "summary": "Authoritative HTTP contract for Portfolio Builder. M6 keeps AI output behind review: suggest, then reject, edit, or approve.",
+    "summary": "Authoritative HTTP contract for Portfolio Builder. M7 adds admin takedown, read-only support diagnostics, and workspace audit read.",
     "title": "Portfolio Builder Modular Monolith API",
     "version": "0.0.0",
-    "x-api-phase": "M6 AI suggestion gate"
+    "x-api-phase": "M7 admin audit moderation"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -4606,6 +4820,486 @@
           }
         },
         "summary": "Access Check",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/moderation-cases": {
+      "get": {
+        "operationId": "admin_list_moderation_cases",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 25,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Admin List Moderation Cases",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Cases",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/moderation-cases/{case_id}": {
+      "get": {
+        "operationId": "admin_get_moderation_case",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Case",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/moderation-cases/{case_id}/actions": {
+      "post": {
+        "operationId": "admin_action_moderation_case",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModerationActionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Act On Case",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/reserved-handles": {
+      "get": {
+        "operationId": "admin_list_reserved_handles",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 25,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Admin List Reserved Handles",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Handles",
+        "tags": [
+          "admin"
+        ]
+      },
+      "post": {
+        "operationId": "admin_create_reserved_handle",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReservedHandleCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Admin Create Reserved Handle",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Handle",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/reserved-handles/{handle}": {
+      "delete": {
+        "operationId": "admin_delete_reserved_handle",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "handle",
+            "required": true,
+            "schema": {
+              "title": "Handle",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Handle",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/templates": {
+      "get": {
+        "operationId": "admin_list_templates",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Admin List Templates",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Templates",
+        "tags": [
+          "admin"
+        ]
+      },
+      "post": {
+        "operationId": "admin_create_template",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TemplateCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Admin Create Template",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Template",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/templates/{template_id}": {
+      "patch": {
+        "operationId": "admin_update_template_status",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "template_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Template Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TemplateStatusRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update Template Status",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/templates/{template_id}/versions": {
+      "post": {
+        "operationId": "admin_publish_template_version",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "template_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Template Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TemplateVersionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Admin Publish Template Version",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Publish Template Version",
         "tags": [
           "admin"
         ]
@@ -5209,6 +5903,51 @@
         ]
       }
     },
+    "/api/v1/public/abuse-reports": {
+      "post": {
+        "operationId": "admin_submit_public_abuse_report",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AbuseReportRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "title": "Response Admin Submit Public Abuse Report",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Submit Abuse Report",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
     "/api/v1/public/portfolios/resolve": {
       "get": {
         "operationId": "publishing_resolve_public_portfolio",
@@ -5279,6 +6018,51 @@
         "summary": "Resolve Portfolio",
         "tags": [
           "publishing"
+        ]
+      }
+    },
+    "/api/v1/support/workspaces/{workspace_id}/diagnostics": {
+      "get": {
+        "operationId": "admin_support_get_workspace_diagnostics",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Admin Support Get Workspace Diagnostics",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Support Diagnostics",
+        "tags": [
+          "admin"
         ]
       }
     },
@@ -6406,6 +7190,79 @@
         "summary": "Usage Ledger",
         "tags": [
           "ai"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{workspace_id}/audit-logs": {
+      "get": {
+        "operationId": "audit_list_workspace_logs",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 25,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Audit List Workspace Logs",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Workspace Logs",
+        "tags": [
+          "audit"
         ]
       }
     },
