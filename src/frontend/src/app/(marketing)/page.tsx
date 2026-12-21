@@ -23,6 +23,9 @@ export default function MarketingHome() {
             <Link href="/pricing">Pricing</Link>
           </li>
           <li>
+            <Link href="/abuse">Report abuse</Link>
+          </li>
+          <li>
             <Link href="/workspaces">Workspaces</Link>
           </li>
           <li>

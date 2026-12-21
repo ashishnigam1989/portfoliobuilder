@@ -19,6 +19,7 @@ from app.core.problems import install_problem_handlers
 from app.core.telemetry import configure_telemetry
 from app.modules.admin.api.router import router as admin_router
 from app.modules.ai.api.router import router as ai_router
+from app.modules.audit.api.router import router as audit_router
 from app.modules.authorization.api.router import router as authorization_router
 from app.modules.billing.api.router import router as billing_router
 from app.modules.cms.api.router import router as cms_router
@@ -60,7 +61,7 @@ def _install_openapi(app: FastAPI) -> None:
         schemes = components.setdefault("securitySchemes", {})
         schemes.update(_SECURITY_SCHEMES)
         info = schema.setdefault("info", {})
-        info["x-api-phase"] = "M6 AI suggestion gate"
+        info["x-api-phase"] = "M7 admin audit moderation"
         app.openapi_schema = schema
         return schema
 
@@ -102,6 +103,8 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     app.state.resume_service = runtime.resume
     app.state.ai_service = runtime.ai
     app.state.cms_service = runtime.cms
+    app.state.admin_service = runtime.admin
+    app.state.audit_query_service = runtime.audit_query
     app.state.email_outbox = runtime.email
     app.state.session_factory = build_session_factory(engine)
     try:
@@ -120,7 +123,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         version="0.0.0",
         summary=(
             "Authoritative HTTP contract for Portfolio Builder. "
-            "M6 keeps AI output behind review: suggest, then reject, edit, or approve."
+            "M7 adds admin takedown, read-only support diagnostics, and workspace audit read."
         ),
         lifespan=lifespan,
         servers=[
@@ -149,6 +152,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(ai_router)
     app.include_router(cms_router)
     app.include_router(admin_router)
+    app.include_router(audit_router)
 
     @app.middleware("http")
     async def bind_principal(request: Request, call_next):  # type: ignore[no-untyped-def]

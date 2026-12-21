@@ -12,6 +12,7 @@ from app.core.logging import configure_logging
 from app.core.telemetry import configure_telemetry
 from app.wiring import build_runtime
 from app.worker.tasks import (
+    audit_retention_noop,
     execute_workspace_purge,
     expire_stale_ai_suggestions,
     generate_workspace_export,
@@ -61,6 +62,7 @@ class WorkerSettings:
         render_resume_export_pdf,
         expire_stale_ai_suggestions,
         rollup_ai_usage_metrics,
+        audit_retention_noop,
     ]
     cron_jobs: ClassVar[list[object]] = [
         cron(purge_expired_auth_material, hour=3, minute=15),
@@ -68,6 +70,7 @@ class WorkerSettings:
         cron(execute_workspace_purge, hour=3, minute=25),
         cron(expire_stale_ai_suggestions, hour=4, minute=10),
         cron(rollup_ai_usage_metrics, hour=4, minute=20),
+        cron(audit_retention_noop, hour=3, minute=40),
     ]
     on_startup = startup
     on_shutdown = shutdown

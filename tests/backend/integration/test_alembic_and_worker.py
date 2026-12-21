@@ -40,7 +40,7 @@ def test_single_empty_head_round_trips() -> None:
     heads = _alembic("heads")
     assert heads.returncode == 0, heads.stderr
     head_lines = [line for line in heads.stdout.splitlines() if "(head)" in line]
-    assert head_lines == ["0007_m6_ai_suggestion_gate (head)"]
+    assert head_lines == ["0008_m7_admin_audit_moderation (head)"]
     check = _alembic("check")
     assert check.returncode == 0, check.stdout + check.stderr
     down = _alembic("downgrade", "base")
