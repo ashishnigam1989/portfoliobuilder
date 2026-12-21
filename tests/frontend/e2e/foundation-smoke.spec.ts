@@ -15,7 +15,8 @@ test("marketing shell renders and links to the other route groups", async ({ pag
   await page.goto("/organizations");
   await expect(page.getByRole("heading", { name: "Organizations" })).toBeVisible();
   await page.goto("/admin");
-  await expect(page.getByRole("heading", { name: "Admin" })).toBeVisible();
+  await expect(page).toHaveURL(/\/login\?return=%2Fadmin/);
+  await expect(page.getByLabel("Email")).toBeVisible();
 });
 
 test("profile and media routes require a session", async ({ page }) => {
